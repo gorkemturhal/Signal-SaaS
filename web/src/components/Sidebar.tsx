@@ -9,7 +9,7 @@ const MAIN = [
   { href: "#", icon: "inbox", label: "Inbox" },
   { href: "/requests", icon: "tag", label: "Requests", count: 46, match: "/requests" },
   { href: "#", icon: "clipboard-check", label: "Review queue", count: 18 },
-  { href: "#", icon: "board", label: "Board" },
+  { href: "/board", icon: "board", label: "Board", match: "/board" },
   { href: "#", icon: "link", label: "Sources" },
 ];
 const PINNED = ["Mobile calendar view", "SSO & SCIM provisioning"];

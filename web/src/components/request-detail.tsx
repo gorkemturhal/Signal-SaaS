@@ -161,7 +161,7 @@ function DecisionCard({ decision, onPlan, onDecline, onChange }: {
       {decision && (
         <div className="enter grid grid-cols-2 gap-2">
           <Button onClick={onChange}>Change decision</Button>
-          <ButtonLink href="/" variant="primary">Open on board</ButtonLink>
+          <ButtonLink href={`/board?planned=${R.slug}`} variant="primary">Open on board</ButtonLink>
         </div>
       )}
     </Card>

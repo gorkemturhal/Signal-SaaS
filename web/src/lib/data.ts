@@ -73,3 +73,49 @@ export const SLACK_REQUEST = {
     { icon: "status-considering", title: "Set to Considering", desc: "Automatically, when the request was created", date: "Aug 18" },
   ],
 };
+
+export type BoardCard = {
+  slug: string;
+  title: string;
+  arr?: string;
+  customers: string;
+  third?: { icon: string; label: string; warning?: boolean };
+  risk?: { meter: number; label: string };
+  decide?: boolean;
+  notify?: boolean;
+  notified?: boolean;
+};
+
+export const BOARD: { status: "Considering" | "Planned" | "In progress" | "Shipped"; icon: string; cards: BoardCard[] }[] = [
+  { status: "Considering", icon: "status-considering", cards: [
+    { slug: "gantt-export-to-pdf", title: "Gantt export to PDF", arr: "$538k", customers: "41", third: { icon: "message", label: "158" } },
+    { slug: "slack-notifications-too-noisy", title: "Slack notifications too noisy", arr: "$412k", customers: "29", third: { icon: "message", label: "132" }, risk: { meter: 2, label: "$58k at risk" }, decide: true },
+    { slug: "custom-report-builder", title: "Custom report builder", arr: "$326k", customers: "24", third: { icon: "message", label: "74" } },
+    { slug: "gantt-critical-path", title: "Gantt critical path", arr: "$233k", customers: "17", third: { icon: "message", label: "118" } },
+    { slug: "zapier-triggers", title: "Zapier triggers for status changes", arr: "$198k", customers: "26", third: { icon: "message", label: "172" } },
+    { slug: "calendar-sync-outlook", title: "Calendar sync with Outlook", arr: "$192k", customers: "24", third: { icon: "message", label: "88" } },
+    { slug: "task-dependencies-view", title: "Task dependencies view", arr: "$180k", customers: "19", third: { icon: "message", label: "64" } },
+  ] },
+  { status: "Planned", icon: "status-planned", cards: [
+    { slug: "mobile-calendar-view", title: "Mobile calendar view", arr: "$1.12M", customers: "38", third: { icon: "calendar", label: "Nov 4" }, risk: { meter: 2, label: "$184k at risk" } },
+    { slug: "time-tracking-per-task", title: "Time tracking per task", arr: "$284k", customers: "22", third: { icon: "calendar", label: "Oct 30" } },
+    { slug: "offline-mode-on-mobile", title: "Offline mode on mobile", arr: "$176k", customers: "14", third: { icon: "calendar", label: "Oct 22" } },
+    { slug: "portfolio-view", title: "Portfolio view", arr: "$172k", customers: "14", third: { icon: "calendar", label: "Oct 20" } },
+    { slug: "workload-heatmap", title: "Workload heatmap", arr: "$168k", customers: "12", third: { icon: "calendar", label: "Oct 18" } },
+    { slug: "slack-app-home-tab", title: "Slack app home tab", arr: "$163k", customers: "18", third: { icon: "calendar", label: "Oct 15" } },
+  ] },
+  { status: "In progress", icon: "status-in-progress", cards: [
+    { slug: "sso-scim-provisioning", title: "SSO & SCIM provisioning", arr: "$864k", customers: "12", third: { icon: "clock", label: "Dec 1" }, risk: { meter: 3, label: "$243k at risk" } },
+    { slug: "two-factor-authentication", title: "Two-factor authentication", arr: "$251k", customers: "9", third: { icon: "clock", label: "Nov 20" } },
+    { slug: "bulk-archive-projects", title: "Bulk archive projects", arr: "$142k", customers: "8", third: { icon: "clock", label: "Dec 12" } },
+    { slug: "gantt-baseline", title: "Gantt baseline", arr: "$138k", customers: "10", third: { icon: "clock", label: "Dec 15" } },
+  ] },
+  { status: "Shipped", icon: "status-shipped", cards: [
+    { slug: "bulk-edit-tasks", title: "Bulk edit tasks", customers: "22", third: { icon: "clock", label: "12 days" }, notify: true },
+    { slug: "dark-mode-gantt", title: "Dark mode for Gantt", customers: "12", third: { icon: "clock", label: "19 days", warning: true }, notify: true },
+    { slug: "recurring-tasks", title: "Recurring tasks", customers: "9", third: { icon: "calendar", label: "Nov 8" }, notified: true },
+    { slug: "custom-fields", title: "Custom fields", customers: "31", third: { icon: "calendar", label: "Oct 12" }, notified: true },
+    { slug: "task-priority-field", title: "Task priority field", customers: "14", third: { icon: "calendar", label: "Oct 8" }, notified: true },
+    { slug: "board-filters", title: "Board filters", customers: "19", third: { icon: "calendar", label: "Oct 3" }, notified: true },
+  ] },
+];
