@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
-import { Badge, Button, ButtonLink, Card, CardHeader, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
+import { Badge, Button, ButtonLink, Card, CardHeader, Collapse, iconButtonClass, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
 import { SLACK_REQUEST as R } from "@/lib/data";
 
 type Decision = { reason: string; notify: boolean };
@@ -24,10 +24,12 @@ function TopBar() {
       </nav>
       <Button
         size="md"
-        icon={copied ? "check" : "link"}
         onClick={() => { navigator.clipboard?.writeText(location.href); setCopied(true); setTimeout(() => setCopied(false), 1600); }}
       >
-        {copied ? "Copied" : "Copy link"}
+        <span key={copied ? "copied" : "copy"} className="swap inline-flex items-center gap-1.5">
+          <Icon name={copied ? "check" : "link"} />
+          {copied ? "Copied" : "Copy link"}
+        </span>
       </Button>
     </div>
   );
@@ -46,7 +48,7 @@ function SplitBanner({ onDismiss }: { onDismiss: () => void }) {
       <p className="relative flex-1 t-label-md text-text-primary">31 pending messages may be two separate asks: email digests and Slack alerts.</p>
       <div className="relative flex items-center gap-2">
         <Button>Review split</Button>
-        <button onClick={onDismiss} aria-label="Dismiss" className="grid size-6 place-items-center rounded-md text-text-tertiary hover:bg-bg-subtle">
+        <button onClick={onDismiss} aria-label="Dismiss" className={iconButtonClass}>
           <Icon name="close" size={12} />
         </button>
       </div>
@@ -142,7 +144,7 @@ function DecisionCard({ decision, onPlan, onDecline, onChange }: {
       </div>
 
       {decision ? (
-        <div key="done" className="flex flex-col gap-3 rounded-inset bg-bg-subtle p-4 [animation:fade-up_.32s_cubic-bezier(.23,1,.32,1)]">
+        <div key="done" className="enter flex flex-col gap-3 rounded-inset bg-bg-subtle p-4">
           <div className="flex items-center gap-2">
             <Icon name="status-planned" className="text-icon-primary" />
             <span className="flex-1 t-label-md">Planned for Q1</span>
@@ -157,14 +159,14 @@ function DecisionCard({ decision, onPlan, onDecline, onChange }: {
           )}
         </div>
       ) : (
-        <form id="decide" className="flex flex-col gap-4 rounded-inset bg-bg-canvas p-4" onSubmit={(e) => { e.preventDefault(); onPlan({ reason, notify }); }}>
+        <form key="form" id="decide" className="enter flex flex-col gap-4 rounded-inset bg-bg-canvas p-4" onSubmit={(e) => { e.preventDefault(); onPlan({ reason, notify }); }}>
           <label className="flex flex-col gap-1.5">
             <span className="t-label-sm text-text-primary">Reason</span>
             <input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Why plan or decline this?"
-              className="h-8 rounded-control bg-bg-control px-3 t-body-md shadow-control outline-none placeholder:text-text-tertiary focus:shadow-[0_0_0_1px_var(--color-border-focus),0_0_0_4px_#3b82f652]"
+              className="h-8 rounded-control bg-bg-control px-3 t-body-md shadow-control outline-none transition-shadow duration-[160ms] ease-[var(--ease-out)] placeholder:text-text-tertiary focus:shadow-[0_0_0_1px_var(--color-border-focus),0_0_0_4px_#3b82f652]"
             />
             <span className="t-caption text-text-tertiary">Shown to your team and in the customer update.</span>
           </label>
@@ -180,7 +182,7 @@ function DecisionCard({ decision, onPlan, onDecline, onChange }: {
       )}
 
       {decision && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="enter grid grid-cols-2 gap-2">
           <Button onClick={onChange}>Change decision</Button>
           <ButtonLink href="/" variant="primary">Open on board</ButtonLink>
         </div>
@@ -198,7 +200,7 @@ function Activity({ planned }: { planned: boolean }) {
       <h2 className="t-heading-section">Activity</h2>
       <ol>
         {items.map((a, i) => (
-          <li key={a.title} className="relative flex gap-3 pb-4 last:pb-0">
+          <li key={a.title} className={`relative flex gap-3 pb-4 last:pb-0 ${a.title.startsWith("Planned by") ? "enter" : ""}`}>
             {i < items.length - 1 && <span aria-hidden className="absolute top-7 bottom-0 left-[13px] w-px bg-border-default" />}
             <span className={`grid size-7 shrink-0 place-items-center rounded-full ${"risk" in a && a.risk ? "bg-status-error-bg text-status-error-text" : "bg-bg-subtle text-icon-secondary"}`}>
               <Icon name={a.icon} size={14} />
@@ -218,13 +220,36 @@ function Activity({ planned }: { planned: boolean }) {
 }
 
 function Toast({ text, onUndo, onClose }: { text: string; onUndo: () => void; onClose: () => void }) {
-  useEffect(() => { const t = setTimeout(onClose, 6000); return () => clearTimeout(t); }, [onClose]);
+  const [leaving, setLeaving] = useState(false);
+  const remaining = useRef(6000);
+  const startedAt = useRef(0);
+  const timer = useRef<number | undefined>(undefined);
+
+  // Exit is faster than enter; unmount once the exit transition has played.
+  const close = useCallback(() => { setLeaving(true); window.setTimeout(onClose, 160); }, [onClose]);
+  const pause = useCallback(() => { window.clearTimeout(timer.current); remaining.current -= Date.now() - startedAt.current; }, []);
+  const resume = useCallback(() => { startedAt.current = Date.now(); timer.current = window.setTimeout(close, Math.max(remaining.current, 0)); }, [close]);
+
+  useEffect(() => {
+    resume();
+    // Don't let the toast expire while the tab is hidden.
+    const onVisibility = () => (document.hidden ? pause() : resume());
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { window.clearTimeout(timer.current); document.removeEventListener("visibilitychange", onVisibility); };
+  }, [pause, resume]);
+
   return (
-    <div role="status" className="fixed top-[76px] left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-inset bg-bg-surface py-2.5 pr-2.5 pl-3 shadow-popover [animation:toast-in_.32s_cubic-bezier(.23,1,.32,1)]">
+    <div
+      role="status"
+      data-leaving={leaving}
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      className="toast fixed right-6 bottom-6 z-50 flex items-center gap-3 rounded-inset bg-bg-surface py-2.5 pr-2.5 pl-3 shadow-popover"
+    >
       <Icon name="check-circle" className="text-status-success-solid" />
       <span className="t-label-md">{text}</span>
-      <Button onClick={onUndo}>Undo</Button>
-      <button onClick={onClose} aria-label="Close" className="grid size-6 place-items-center rounded-md text-text-tertiary hover:bg-bg-subtle"><Icon name="close" size={12} /></button>
+      <Button onClick={() => { onUndo(); close(); }}>Undo</Button>
+      <button onClick={close} aria-label="Close" className={iconButtonClass}><Icon name="close" size={12} /></button>
     </div>
   );
 }
@@ -237,7 +262,7 @@ export function RequestDetail() {
   const planned = !!decision;
 
   const plan = (d: Decision) => { prevBanner.current = banner; setDecision(d); setBanner(false); setToast("Moved to Next on the board"); };
-  const undo = () => { setDecision(null); setBanner(prevBanner.current); setToast(null); };
+  const undo = () => { setDecision(null); setBanner(prevBanner.current); };
 
   return (
     <>
@@ -246,14 +271,14 @@ export function RequestDetail() {
         <div className="flex flex-1 flex-col gap-2">
           <div className="flex items-center gap-2">
             <h1 className="t-heading-xl">{R.name}</h1>
-            <StatusBadge status={planned ? "Planned" : "Considering"} />
+            <span key={planned ? "planned" : "considering"} className="swap"><StatusBadge status={planned ? "Planned" : "Considering"} /></span>
           </div>
           <p className="t-body-md">{R.description}</p>
         </div>
-        <span className="t-caption text-text-tertiary">{planned ? "Planned just now by Emily Carter" : "Opened Aug 18 · updated 2 h ago"}</span>
+        <span key={planned ? "p" : "c"} className="swap t-caption text-text-tertiary">{planned ? "Planned just now by Emily Carter" : "Opened Aug 18 · updated 2 h ago"}</span>
       </header>
       <div className="flex flex-col gap-6 px-8 pt-6 pb-8">
-        {banner && <SplitBanner onDismiss={() => setBanner(false)} />}
+        <Collapse open={banner}><SplitBanner onDismiss={() => setBanner(false)} /></Collapse>
         <div className="grid grid-cols-[1fr_360px] items-start gap-6">
           <div className="flex flex-col gap-6"><Messages /><Customers /></div>
           <div className="flex flex-col gap-6">

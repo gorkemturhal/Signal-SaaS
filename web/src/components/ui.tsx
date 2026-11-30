@@ -6,7 +6,7 @@ type BtnSize = "sm" | "md";
 
 export function buttonClass(variant: BtnVariant = "secondary", size: BtnSize = "sm", extra = "") {
   const base =
-    "inline-flex items-center justify-center gap-1.5 rounded-control whitespace-nowrap transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
+    "inline-flex items-center justify-center gap-1.5 press rounded-control whitespace-nowrap transition-[background-color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-border-focus";
   const sz = size === "md" ? "h-8 px-3 t-label-md" : "h-7 px-2 t-label-sm";
   const v =
     variant === "primary"
@@ -115,3 +115,16 @@ export function Logo({ name, size = 16 }: { name: string; size?: number }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={`/logos/${name}.svg`} alt="" width={size} height={size} className="shrink-0" style={{ width: size, height: size }} />;
 }
+
+/** Animated show/hide for in-flow blocks (banners). Content below glides instead of jumping. */
+export function Collapse({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div className="collapsible" data-open={open} aria-hidden={!open} inert={!open}>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+/** Small square icon button (dismiss, close): same press feedback as Button. */
+export const iconButtonClass =
+  "press grid size-6 place-items-center rounded-md text-text-tertiary transition-[background-color,transform] duration-[160ms] ease-[var(--ease-out)] hover:bg-bg-subtle active:scale-[0.97]";

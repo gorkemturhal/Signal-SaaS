@@ -3,13 +3,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "./Icon";
-import { Badge, Button, ButtonLink, Card, CardHeader, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
+import { Badge, Button, ButtonLink, Card, CardHeader, Collapse, iconButtonClass, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
 import { CUSTOMER_UPDATES, KPIS, LATEST_MESSAGES, TOP_REQUESTS } from "@/lib/data";
 
 export function InsightBanner() {
   const [open, setOpen] = useState(true);
-  if (!open) return null;
   return (
+    <Collapse open={open}>
     <div
       className="relative flex items-center gap-4 overflow-hidden rounded-card py-3 pr-3 pl-4"
       style={{
@@ -32,11 +32,12 @@ export function InsightBanner() {
       </p>
       <div className="relative flex items-center gap-2">
         <ButtonLink href="/requests/slack-notifications-too-noisy">Review split</ButtonLink>
-        <button onClick={() => setOpen(false)} aria-label="Dismiss" className="grid size-6 place-items-center rounded-md text-text-tertiary hover:bg-bg-subtle">
+        <button onClick={() => setOpen(false)} aria-label="Dismiss" className={iconButtonClass}>
           <Icon name="close" size={12} />
         </button>
       </div>
     </div>
+    </Collapse>
   );
 }
 
@@ -71,7 +72,7 @@ export function TopRequests() {
     <Card className="flex flex-col gap-4">
       <CardHeader title="Top requests by revenue" action="View all 46" />
       <div role="table" aria-label="Top requests by revenue">
-        <div role="row" className={`${cols} relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity [&:has(+[role=row]:hover)]:after:opacity-0`}>
+        <div role="row" className={`${cols} relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-[120ms] [&:has(+[role=row]:hover)]:after:opacity-0`}>
           {["Request", "Customers"].map((h) => <span key={h} role="columnheader" className="py-1 t-caption text-text-secondary">{h}</span>)}
           <span role="columnheader" className="flex items-center gap-0.5 py-1 t-caption text-text-secondary">Requested ARR <Icon name="chevron-down" /></span>
           <span role="columnheader" className="py-1 pl-4 t-caption text-text-secondary">Share at churn risk</span>
@@ -84,7 +85,7 @@ export function TopRequests() {
             tabIndex={0}
             onClick={() => router.push(`/requests/${r.slug}`)}
             onKeyDown={(e) => e.key === "Enter" && router.push(`/requests/${r.slug}`)}
-            className={`group ${cols} cursor-pointer rounded-control py-3 transition-colors hover:bg-bg-subtle hover:after:opacity-0 focus-visible:outline-2 focus-visible:outline-border-focus ${i < TOP_REQUESTS.length - 1 ? "relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity [&:has(+[role=row]:hover)]:after:opacity-0" : ""}`}
+            className={`group ${cols} cursor-pointer rounded-control py-3 transition-colors duration-[120ms] ease-[ease] hover:bg-bg-subtle hover:after:opacity-0 focus-visible:outline-2 focus-visible:outline-border-focus ${i < TOP_REQUESTS.length - 1 ? "relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-[120ms] [&:has(+[role=row]:hover)]:after:opacity-0" : ""}`}
           >
             <div role="cell" className="flex flex-col gap-1">
               <span className="t-label-md text-text-primary">{r.name}</span>

@@ -231,9 +231,60 @@ body { font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoot
 @utility t-num-sm { font-family: var(--font-geist-mono), monospace; font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 @utility t-num-xs { font-family: var(--font-geist-mono), monospace; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: -0.01em; }
 
-@keyframes toast-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+/* ---------- Motion (Emil Kowalski's design engineering principles) ----------
+   ease-out for enter/exit, ease-in-out for on-screen morphs, plain ease for colour.
+   UI motion stays under 300 ms; exits are faster than entrances. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 160ms;
+  --dur-hover: 120ms;
+  --dur-enter: 240ms;
+  --dur-exit: 160ms;
+  --enter-y: 6px;
+  --enter-blur: 2px;
+}
+
+/* Element entering the page: opacity + small lift, bridged with a 2px blur so a
+   swapped state reads as one object changing rather than two overlapping. */
+.enter {
+  transition: opacity var(--dur-enter) var(--ease-out), transform var(--dur-enter) var(--ease-out), filter var(--dur-enter) var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(var(--enter-y)); filter: blur(var(--enter-blur)); }
+}
+/* In-place swap (label, badge, icon): no movement, only a quick blur crossfade. */
+.swap {
+  transition: opacity 180ms var(--ease-out), filter 180ms var(--ease-out);
+  @starting-style { opacity: 0; filter: blur(var(--enter-blur)); }
+}
+
+/* Collapsible region (banners): grid-rows 1fr -> 0fr so the content below glides
+   up instead of jumping. Rare, user-initiated, so a layout animation is acceptable. */
+.collapsible {
+  display: grid; grid-template-rows: 1fr; opacity: 1;
+  transition: grid-template-rows 220ms var(--ease-in-out), opacity 160ms var(--ease-out), margin-bottom 220ms var(--ease-in-out);
+}
+.collapsible > * { min-height: 0; overflow: hidden; }
+.collapsible[data-open="false"] { grid-template-rows: 0fr; opacity: 0; margin-bottom: -24px; }
+
+/* Toast (bottom-right, away from the content it reports on): rises by its own height, leaves faster than it arrives. */
+.toast {
+  transform: translateY(0);
+  transition: opacity var(--dur-enter) var(--ease-out), transform var(--dur-enter) var(--ease-out);
+  @starting-style { opacity: 0; transform: translateY(100%) scale(0.98); }
+}
+.toast[data-leaving="true"] {
+  opacity: 0; transform: translateY(8px) scale(0.98);
+  transition-duration: var(--dur-exit);
+}
+
+/* Reduced motion: keep opacity/colour (they aid comprehension), drop movement and blur. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --enter-y: 0px; --enter-blur: 0px; }
+  .toast { @starting-style { transform: none; } }
+  .toast[data-leaving="true"] { transform: none; }
+  .collapsible { transition-property: opacity; }
+  .press:active { transform: none !important; }
+}
 
 /* Tailwind v4 resets button cursor to default; restore pointer for anything clickable. */
 @layer base {
