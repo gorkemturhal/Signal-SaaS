@@ -23,9 +23,18 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Click **Decide** on "Slack notifications too noisy" to open the request, then **Plan it** (Undo is available in the toast).
+Open http://localhost:3000.
+
+| Route | Screen |
+|---|---|
+| `/onboarding` → `/onboarding/sources` → `/onboarding/requests` | Workspace & role, connect sources, first requests |
+| `/` | Dashboard |
+| `/requests` | Requests list (status filter, search, ARR sort) |
+| `/requests/slack-notifications-too-noisy` | Request detail: Decide → Plan it → Undo |
+| `/board` | Board; "Open on board" after Plan it highlights the moved card |
+| `/notify/bulk-edit-tasks` | Notify customers: draft → Send to 22 → delivery and replies |
 
 ## Status
 
-- Coded: Dashboard, Request detail (Considering → Planned)
-- Designed in Figma, not coded yet: Onboarding, Requests, Board, Review queue, Notify customers
+- Coded: Onboarding, Dashboard, Requests, Request detail, Board, Notify customers
+- Designed in Figma, not coded yet: Review queue (design still parked)
