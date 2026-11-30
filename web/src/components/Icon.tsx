@@ -1,7 +1,8 @@
 import { ICONS } from "./icons.data";
 import { ICONS2 } from "./icons.data2";
+import { ICONS3 } from "./icons.data3";
 
-const ALL = { ...ICONS, ...ICONS2 };
+const ALL = { ...ICONS, ...ICONS2, ...ICONS3 };
 export type IconName = keyof typeof ALL;
 
 export function Icon({ name, size = 16, className = "" }: { name: string; size?: number; className?: string }) {

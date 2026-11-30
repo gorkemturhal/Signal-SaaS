@@ -17,9 +17,9 @@ function TopBar() {
           <Icon name="arrow-left" />
         </Link>
         <span className="t-body-md text-text-tertiary">/</span>
-        <span className="flex items-center gap-1 t-label-md text-text-secondary">
+        <Link href="/requests" className="flex items-center gap-1 rounded-md t-label-md text-text-secondary transition-colors duration-[120ms] hover:text-text-primary">
           <Icon name="tag" className="text-icon-secondary" /> Requests <Badge>46</Badge>
-        </span>
+        </Link>
         <span className="t-body-md text-text-tertiary">/</span>
         <span className="t-label-md text-text-primary" aria-current="page">{R.name}</span>
       </nav>

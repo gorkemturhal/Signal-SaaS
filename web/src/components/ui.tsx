@@ -72,7 +72,7 @@ export function StatusBadge({ status }: { status: Status }) {
     Considering: ["neutral", "status-considering"],
     Planned: ["info", "status-planned"],
     "In progress": ["warning", "status-in-progress"],
-    Shipped: ["success", "check-circle"],
+    Shipped: ["success", "status-shipped"],
   };
   const [tone, icon] = map[status];
   return <Badge tone={tone} icon={icon}>{status}</Badge>;

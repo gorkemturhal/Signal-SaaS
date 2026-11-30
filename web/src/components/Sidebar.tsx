@@ -7,7 +7,7 @@ import { Logo } from "./ui";
 const MAIN = [
   { href: "/", icon: "dashboard", label: "Dashboard" },
   { href: "#", icon: "inbox", label: "Inbox" },
-  { href: "/requests/slack-notifications-too-noisy", icon: "tag", label: "Requests", count: 46, match: "/requests" },
+  { href: "/requests", icon: "tag", label: "Requests", count: 46, match: "/requests" },
   { href: "#", icon: "clipboard-check", label: "Review queue", count: 18 },
   { href: "#", icon: "board", label: "Board" },
   { href: "#", icon: "link", label: "Sources" },

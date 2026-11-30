@@ -6,18 +6,29 @@ export type Request = {
   meta: string;
   customers: number;
   arr: string;
+  arrValue: number;
   risk?: { meter: number; label: string };
   status: Status;
   decide?: boolean;
 };
 
-export const TOP_REQUESTS: Request[] = [
-  { slug: "mobile-calendar-view", name: "Mobile calendar view", meta: "214 messages", customers: 38, arr: "$1.12M", risk: { meter: 2, label: "$184k · 16%" }, status: "Planned" },
-  { slug: "sso-scim-provisioning", name: "SSO & SCIM provisioning", meta: "96 messages", customers: 12, arr: "$864k", risk: { meter: 3, label: "$243k · 28%" }, status: "In progress" },
-  { slug: "gantt-export-to-pdf", name: "Gantt export to PDF", meta: "158 messages", customers: 41, arr: "$538k", status: "Considering" },
-  { slug: "slack-notifications-too-noisy", name: "Slack notifications too noisy", meta: "132 messages · 31 pending", customers: 29, arr: "$412k", risk: { meter: 2, label: "$58k · 14%" }, status: "Considering", decide: true },
-  { slug: "custom-report-builder", name: "Custom report builder", meta: "74 messages", customers: 24, arr: "$326k", status: "Considering" },
+export const ALL_REQUESTS: Request[] = [
+  { slug: "mobile-calendar-view", name: "Mobile calendar view", meta: "214 messages", customers: 38, arr: "$1.12M", arrValue: 1120, risk: { meter: 2, label: "$184k · 16%" }, status: "Planned" },
+  { slug: "sso-scim-provisioning", name: "SSO & SCIM provisioning", meta: "96 messages", customers: 12, arr: "$864k", arrValue: 864, risk: { meter: 3, label: "$243k · 28%" }, status: "In progress" },
+  { slug: "gantt-export-to-pdf", name: "Gantt export to PDF", meta: "158 messages", customers: 41, arr: "$538k", arrValue: 538, status: "Considering" },
+  { slug: "slack-notifications-too-noisy", name: "Slack notifications too noisy", meta: "132 messages · 31 pending", customers: 29, arr: "$412k", arrValue: 412, risk: { meter: 2, label: "$58k · 14%" }, status: "Considering", decide: true },
+  { slug: "custom-report-builder", name: "Custom report builder", meta: "74 messages", customers: 24, arr: "$326k", arrValue: 326, status: "Considering" },
+  { slug: "time-tracking-per-task", name: "Time tracking per task", meta: "141 messages", customers: 22, arr: "$284k", arrValue: 284, status: "Planned" },
+  { slug: "two-factor-authentication", name: "Two-factor authentication", meta: "63 messages", customers: 9, arr: "$251k", arrValue: 251, status: "In progress" },
+  { slug: "gantt-critical-path", name: "Gantt critical path", meta: "118 messages", customers: 17, arr: "$233k", arrValue: 233, status: "Considering" },
+  { slug: "zapier-triggers", name: "Zapier triggers for status changes", meta: "172 messages", customers: 26, arr: "$198k", arrValue: 198, status: "Considering" },
+  { slug: "offline-mode-on-mobile", name: "Offline mode on mobile", meta: "95 messages", customers: 14, arr: "$176k", arrValue: 176, status: "Planned" },
 ];
+
+export const TOP_REQUESTS = ALL_REQUESTS.slice(0, 5);
+
+/** Totals across all 46 requests (the table shows the first page of 10). */
+export const STATUS_COUNTS = { All: 46, Considering: 21, Planned: 14, "In progress": 11, Shipped: 12 } as const;
 
 export const KPIS = [
   { label: "Requested ARR", icon: "dollar", value: "$6.8M", change: "+$620k", tone: "neutral" as const, context: "412 unique customers · 1,284 messages" },

@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "./Icon";
 import { InsightBanner } from "./InsightBanner";
-import { Badge, Button, ButtonLink, Card, CardHeader, Collapse, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
+import { RequestsTable } from "./RequestsTable";
+import { Badge, Button, ButtonLink, Card, CardHeader, Collapse, Logo, MetaItem } from "./ui";
 import { CUSTOMER_UPDATES, KPIS, LATEST_MESSAGES, TOP_REQUESTS } from "@/lib/data";
 
 export function DashboardInsight() {
@@ -46,56 +46,10 @@ export function Kpis() {
 }
 
 export function TopRequests() {
-  const router = useRouter();
-  const cols = "-mx-2 grid grid-cols-[minmax(220px,3.2fr)_minmax(72px,0.6fr)_minmax(96px,1fr)_minmax(180px,1.6fr)_minmax(190px,1.45fr)] items-center gap-x-4 px-2";
   return (
     <Card className="flex flex-col gap-4">
-      <CardHeader title="Top requests by revenue" action="View all 46" />
-      <div role="table" aria-label="Top requests by revenue">
-        <div role="row" className={`${cols} relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-[120ms] [&:has(+[role=row]:hover)]:after:opacity-0`}>
-          {["Request", "Customers"].map((h) => <span key={h} role="columnheader" className="py-1 t-caption text-text-secondary">{h}</span>)}
-          <span role="columnheader" className="flex items-center gap-0.5 py-1 t-caption text-text-secondary">Requested ARR <Icon name="chevron-down" /></span>
-          <span role="columnheader" className="py-1 pl-4 t-caption text-text-secondary">Share at churn risk</span>
-          <span role="columnheader" className="py-1 t-caption text-text-secondary">Status</span>
-        </div>
-        {TOP_REQUESTS.map((r, i) => (
-          <div
-            key={r.slug}
-            role="row"
-            tabIndex={0}
-            onClick={() => router.push(`/requests/${r.slug}`)}
-            onKeyDown={(e) => e.key === "Enter" && router.push(`/requests/${r.slug}`)}
-            className={`group ${cols} cursor-pointer rounded-control py-3 transition-colors duration-[120ms] ease-[ease] hover:bg-bg-subtle hover:after:opacity-0 focus-visible:outline-2 focus-visible:outline-border-focus ${i < TOP_REQUESTS.length - 1 ? "relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity after:duration-[120ms] [&:has(+[role=row]:hover)]:after:opacity-0" : ""}`}
-          >
-            <div role="cell" className="flex flex-col gap-1">
-              <span className="t-label-md text-text-primary">{r.name}</span>
-              <span className="t-caption text-text-secondary">{r.meta}</span>
-            </div>
-            <span role="cell" className="t-num-sm text-text-primary">{r.customers}</span>
-            <span role="cell" className="t-num-sm text-text-primary">{r.arr}</span>
-            <div role="cell" className="flex items-center gap-3 pl-4">
-              {r.risk ? (
-                <>
-                  <SegmentMeter value={r.risk.meter} />
-                  <span className="t-num-sm text-text-secondary">
-                    <span className="text-status-error-text">{r.risk.label.split(" · ")[0]}</span> · {r.risk.label.split(" · ")[1]}
-                  </span>
-                </>
-              ) : (
-                <span className="t-num-sm text-text-tertiary">–</span>
-              )}
-            </div>
-            <div role="cell" className="flex items-center gap-3">
-              <StatusBadge status={r.status} />
-              {r.decide && (
-                <span onClick={(e) => e.stopPropagation()}>
-                  <ButtonLink href={`/requests/${r.slug}#decide`}>Decide</ButtonLink>
-                </span>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+      <CardHeader title="Top requests by revenue" action="View all 46" href="/requests" />
+      <RequestsTable rows={TOP_REQUESTS} label="Top requests by revenue" />
     </Card>
   );
 }
