@@ -3,40 +3,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "./Icon";
-import { Badge, Button, ButtonLink, Card, CardHeader, Collapse, iconButtonClass, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
+import { InsightBanner } from "./InsightBanner";
+import { Badge, Button, ButtonLink, Card, CardHeader, Collapse, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
 import { CUSTOMER_UPDATES, KPIS, LATEST_MESSAGES, TOP_REQUESTS } from "@/lib/data";
 
-export function InsightBanner() {
+export function DashboardInsight() {
   const [open, setOpen] = useState(true);
   return (
     <Collapse open={open}>
-    <div
-      className="relative flex items-center gap-4 overflow-hidden rounded-card py-3 pr-3 pl-4"
-      style={{
-        border: "1px solid transparent",
-        background:
-          "linear-gradient(var(--color-bg-surface),var(--color-bg-surface)) padding-box, linear-gradient(90deg,#bae6fd,#c4b5fd 40%,#f9a8d4 70%,#fed7aa) border-box",
-      }}
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-90"
-        style={{
-          background:
-            "radial-gradient(60% 140% at 0% 50%, #bae6fd59, transparent 70%), radial-gradient(40% 160% at 45% 50%, #c4b5fd33, transparent 70%), radial-gradient(40% 160% at 75% 50%, #f9a8d433, transparent 70%), radial-gradient(40% 160% at 100% 50%, #fed7aa59, transparent 70%)",
-        }}
+      <InsightBanner
+        message="A second account now calls Slack notifications a renewal blocker."
+        detail="+$22k at risk since Monday"
+        action={<ButtonLink href="/requests/slack-notifications-too-noisy">Review split</ButtonLink>}
+        onDismiss={() => setOpen(false)}
       />
-      <p className="relative flex flex-1 items-center gap-2">
-        <span className="t-label-md text-text-primary">A second account now calls Slack notifications a renewal blocker.</span>
-        <span className="t-body-md text-text-secondary">+$22k at risk since Monday</span>
-      </p>
-      <div className="relative flex items-center gap-2">
-        <ButtonLink href="/requests/slack-notifications-too-noisy">Review split</ButtonLink>
-        <button onClick={() => setOpen(false)} aria-label="Dismiss" className={iconButtonClass}>
-          <Icon name="close" size={12} />
-        </button>
-      </div>
-    </div>
     </Collapse>
   );
 }

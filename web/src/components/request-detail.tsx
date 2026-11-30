@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { InsightBanner } from "./InsightBanner";
 import { Badge, Button, ButtonLink, Card, CardHeader, Checkbox, Collapse, iconButtonClass, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
 import { SLACK_REQUEST as R } from "@/lib/data";
 
@@ -31,27 +32,6 @@ function TopBar() {
           {copied ? "Copied" : "Copy link"}
         </span>
       </Button>
-    </div>
-  );
-}
-
-function SplitBanner({ onDismiss }: { onDismiss: () => void }) {
-  return (
-    <div
-      className="relative flex items-center gap-4 overflow-hidden rounded-card py-3 pr-3 pl-4"
-      style={{
-        border: "1px solid transparent",
-        background:
-          "linear-gradient(var(--color-bg-surface),var(--color-bg-surface)) padding-box, linear-gradient(90deg,#bae6fd,#c4b5fd 40%,#f9a8d4 70%,#fed7aa) border-box",
-      }}
-    >
-      <p className="relative flex-1 t-label-md text-text-primary">31 pending messages may be two separate asks: email digests and Slack alerts.</p>
-      <div className="relative flex items-center gap-2">
-        <Button>Review split</Button>
-        <button onClick={onDismiss} aria-label="Dismiss" className={iconButtonClass}>
-          <Icon name="close" size={12} />
-        </button>
-      </div>
     </div>
   );
 }
@@ -275,7 +255,14 @@ export function RequestDetail() {
         <span key={planned ? "p" : "c"} className="swap t-caption text-text-tertiary">{planned ? "Planned just now by Emily Carter" : "Opened Aug 18 · updated 2 h ago"}</span>
       </header>
       <div className="flex flex-col gap-6 px-8 pt-6 pb-8">
-        <Collapse open={banner}><SplitBanner onDismiss={() => setBanner(false)} /></Collapse>
+        <Collapse open={banner}>
+          <InsightBanner
+            message="31 pending messages may be two separate asks."
+            detail="Email digests and Slack alerts · 81% confidence"
+            action={<Button>Review split</Button>}
+            onDismiss={() => setBanner(false)}
+          />
+        </Collapse>
         <div className="grid grid-cols-[1fr_360px] items-start gap-6">
           <div className="flex flex-col gap-6"><Messages /><Customers /></div>
           <div className="flex flex-col gap-6">
