@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Portfolio loop</title>
+<style>
+/*FONTS*/
+/* ================= STAGE + PHONE (keep) ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--page)}
+body{font-family:'Be Vietnam Pro',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:relative;width:var(--w);height:var(--h);background:#EDEDED;border-radius:var(--stage-r);overflow:hidden}
+#phone{position:absolute;left:50%;top:50%;width:calc(var(--sw) + 2*var(--bw));height:calc(var(--sh) + 2*var(--bw));
+  background:var(--frame-bg);border-radius:calc(var(--screen-r) + var(--bw));
+  transform:translate(-50%,-50%) scale(var(--s));transform-origin:50% 50%;
+  box-shadow:var(--shadow,none)}  /* no shadow: the border separates the phone / window from the stage */
+#screen{position:absolute;left:var(--bw);top:var(--bw);width:var(--sw);height:var(--sh);overflow:hidden;
+  border-radius:var(--screen-r);background:#fff;isolation:isolate;transform:translateZ(0)}
+.screen{position:absolute;inset:0;background:#fff}  /* no will-change: separately composited layers leak at the rounded clip edge */
+/* frame drawn ON TOP of the screen edge: overlaps it by 0.6 px so no layer can leak through the anti-aliased clip row,
+   and carries the 1 px hairline (soft style) just inside it */
+#phone::after{content:'';position:absolute;inset:0;border-radius:calc(var(--screen-r) + var(--bw));pointer-events:none;z-index:300;
+  box-shadow:inset 0 0 0 calc(var(--bw) + 0.6px) var(--frame-bg), inset 0 0 0 calc(var(--bw) + 1.6px) var(--ring)}
+img{display:block}
+/* touch indicator */
+#touch{position:absolute;left:0;top:0;z-index:100;pointer-events:none;opacity:0}
+#touch .dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(55,59,66,.30);box-shadow:0 0 0 1px rgba(255,255,255,.35) inset}
+#touch .ring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(55,59,66,.45)}
+#hud{position:fixed;right:10px;bottom:8px;font:500 11px/1.4 sans-serif;color:rgba(0,0,0,.35);display:none}
+body.paused #hud{display:block}
+
+/* SCENE STYLES */
+.ly{position:absolute;left:0;top:0;width:1440px;height:965px}
+.ly img,.c img{width:100%;height:100%}
+.c{position:absolute;visibility:hidden}
+.clip{overflow:hidden}
+.clip img{position:absolute;left:0;top:0}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="phone">
+  <div id="screen">
+   <!-- SCENE -->
+   <div class="ly" id="base"><img src="{{base}}"></div>
+   <div class="c" id="banner" style="left:264px;top:108px;width:1144px;height:70px"><img src="{{banner}}"></div>
+   <div class="c" id="k1" style="left:264px;top:186px;width:376px;height:138px"><img src="{{k1}}"></div>
+   <div class="c" id="k2" style="left:648px;top:186px;width:376px;height:138px"><img src="{{k2}}"></div>
+   <div class="c" id="k3" style="left:1032px;top:186px;width:376px;height:138px"><img src="{{k3}}"></div>
+   <div class="c" id="table" style="left:264px;top:332px;width:1144px;height:431px"><img src="{{table}}"></div>
+   <div class="c" id="b1" style="left:264px;top:771px;width:376px;height:194px"><img src="{{b1}}"></div>
+   <div class="c" id="b2" style="left:648px;top:771px;width:376px;height:194px"><img src="{{b2}}"></div>
+   <div class="c" id="b3" style="left:1032px;top:771px;width:376px;height:194px"><img src="{{b3}}"></div>
+   <div class="c clip" id="m0" style="left:989px;top:451px;width:72px;height:14px"><img src="{{m0}}" style="width:72px;height:14px"></div>
+   <div class="c clip" id="m1" style="left:989px;top:516px;width:72px;height:14px"><img src="{{m1}}" style="width:72px;height:14px"></div>
+   <div class="c clip" id="m2" style="left:989px;top:646px;width:72px;height:14px"><img src="{{m2}}" style="width:72px;height:14px"></div>
+   <div class="c clip" id="trend" style="left:330px;top:878px;width:282px;height:87px"><img src="{{trend}}" style="width:282px;height:87px"></div>
+
+   <div id="touch"><div class="ring"></div><div class="dot"></div></div>
+  </div>
+ </div>
+</div>
+<div id="hud"></div>
+
+<script>
+/* ================= CONFIG ================= */
+const CONFIG = {
+  layout: 'web',            // 'full' 1200×960 | 'half' 588×784 (2 × 588 + 24 gap = 1200) | 'web' 1200×847 desktop window (sets screen 1440×965)
+  T: 8000,                   // loop length in ms
+  screenW: 390, screenH: 812,// Figma frame size
+  border: 4, screenRadius: 34, stageRadius: 16,
+  frame: 'white',             // 'soft': #F7F7F8 frame + 1 px inner hairline (screens with white backgrounds)
+                             // 'white': plain white frame (screens whose backgrounds are not white)
+  pageColor: '#FFFFFF',      // fills the area outside the stage's rounded corners
+};
+const LAYOUTS = { full:{w:1200,h:960,s:0.932}, half:{w:588,h:784,s:0.761}, web:{w:1200,h:847,s:0.7428} };   // 1200 px portfolio content width; phone ≈ 80% of height
+// web: desktop app window, full width only. Stage 1200x847 and a 1077x724 window centred with 61 px margins (proportions of the
+// reference shot: 2000x1412 stage, 1795x1207 window). A 1440 px wide Figma screen sits in it at 0.7428 -> 1440x965 visible.
+// Same frame style as the phones ('soft': #F7F7F8 border + 1 px inner hairline, no shadow); border 5 = 3.7 css px, the full-size phone's border width.
+const WEB = { screenW:1440, screenH:965, border:5, screenRadius:16, frame:'soft' };   // outer radius (16+5)*0.7428 ≈ 16 css px
+if (CONFIG.layout === 'web') {
+  if (CONFIG.screenW < 600) { CONFIG.screenW = WEB.screenW; CONFIG.screenH = WEB.screenH; }
+  Object.assign(CONFIG, { border: WEB.border, screenRadius: WEB.screenRadius, frame: CONFIG.frame || WEB.frame });
+}
+const L = LAYOUTS[CONFIG.layout];
+const FRAMES = { soft:{bg:'#F7F7F8', ring:'rgba(0,0,0,.06)'}, white:{bg:'#FFFFFF', ring:'transparent'} };
+const SHADOWS = {};   // no frame casts a shadow (phones and web alike)
+const FR = FRAMES[CONFIG.frame];
+const root = document.documentElement.style;
+Object.entries({'--w':L.w+'px','--h':L.h+'px','--s':L.s,'--sw':CONFIG.screenW+'px','--sh':CONFIG.screenH+'px',
+  '--bw':CONFIG.border+'px','--screen-r':CONFIG.screenRadius+'px','--stage-r':CONFIG.stageRadius+'px','--page':CONFIG.pageColor,'--frame-bg':FR.bg,'--ring':FR.ring,'--shadow':SHADOWS[CONFIG.frame]||'none'})
+  .forEach(([k,v])=>root.setProperty(k,v));
+const A = /*ASSETS*/{};       // name -> data URI (filled by build.py)
+const T = CONFIG.T;
+
+/* ================= ENGINE (keep) ================= */
+function bezier(p1x,p1y,p2x,p2y){
+  const cx=3*p1x,bx=3*(p2x-p1x)-cx,ax=1-cx-bx, cy=3*p1y,by=3*(p2y-p1y)-cy,ay=1-cy-by;
+  const sx=t=>((ax*t+bx)*t+cx)*t, sy=t=>((ay*t+by)*t+cy)*t, dx=t=>(3*ax*t+2*bx)*t+cx;
+  return x=>{ if(x<=0)return 0; if(x>=1)return 1; let t=x;
+    for(let i=0;i<8;i++){const e=sx(t)-x,d=dx(t); if(Math.abs(e)<1e-6||Math.abs(d)<1e-6)break; t-=e/d;}
+    let lo=0,hi=1; for(let i=0;i<30&&Math.abs(sx(t)-x)>1e-6;i++){ if(sx(t)<x)lo=t; else hi=t; t=(lo+hi)/2; }
+    return sy(t); };
+}
+const E = { ios:bezier(.32,.72,0,1), out:bezier(.23,1,.32,1), inout:bezier(.77,0,.175,1), ease:bezier(.25,.1,.25,1) };   // ease: color-only changes
+function spring(dt,dur=.45,bounce=.2){ const t=Math.max(0,dt/1000); if(!t) return 0;
+  const w=2*Math.PI/dur,z=1-bounce,wd=w*Math.sqrt(1-z*z);
+  return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+(z*w/wd)*Math.sin(wd*t)); }
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const prog=(t,t0,d)=>clamp((t-t0)/d);
+const $=id=>document.getElementById(id);
+/* tween(t, start, dur, ease) -> 0..1 */
+const tween=(t,t0,d,ease=E.out)=>ease(prog(t,t0,d));
+/* countTween(t, [[t0,from,to],...]) -> integer */
+function countTween(t,steps,first,d=480){ let v=first; steps.forEach(([t0,a,b])=>{ if(t>=t0) v=Math.round(lerp(a,b,E.out(prog(t,t0+60,d)))); }); return v; }
+/* panelSwap(t, t0) -> {out, inn}: old fades out fully before new fades in */
+const panelSwap=(t,t0)=>({out:E.out(prog(t,t0,120)), inn:E.out(prog(t,t0+130,220))});
+/* nav(t, tapIn, tapOut): push progress 0..1 (enter 560 ms) and pop (exit 440 ms, faster than enter) */
+const NAVD=560, POPD=440;
+const nav=(t,tapIn,tapOut=Infinity)=>E.ios(prog(t,tapIn+60,NAVD))*(1-E.ios(prog(t,tapOut+60,POPD)));
+/* cover(el, covered): a screen fully covered by another must use display:none, not visibility:hidden —
+   children that set visibility:visible still paint and leak a 1 px line at the clip edge */
+const cover=(el,covered)=>{ el.style.display=covered?'none':'block'; };
+/* xfade(old, new, p): blur-bridged crossfade. DOM order decides stacking — never set z-index here.
+   If the new layer sits below the old one in the DOM (reverse transition), pass fadeOld=true. */
+function xfade(oldEl,newEl,p,b=3,fadeOld=false){ if(oldEl){ show(oldEl,p<1?(fadeOld?1-p:1):0); oldEl.style.filter=`blur(${b*p}px)`; }
+  show(newEl,p); newEl.style.filter=`blur(${b*(1-p)}px)`; }
+/* rowFx(emptyEl, filledEl, t, tIn, tOut): one form row empty→filled at tIn, filled→empty at tOut.
+   Put emptyEl before filledEl in the DOM and give both clip-path:inset(0) so blur can't spill into other rows. */
+function rowFx(eEl,fEl,t,tIn,tOut=Infinity){
+  const pin=E.out(prog(t,tIn,320)), pout=E.out(prog(t,tOut,300));
+  [eEl,fEl].forEach(el=>{ show(el,0); el.style.filter='none'; });
+  if(t<tIn||pout>=1) return;
+  if(t<tOut){ if(pin<1) xfade(eEl,fEl,pin); else show(fEl,1); } else xfade(fEl,eEl,pout,3,true);
+}
+/* press(el, t, tap): button press feedback on a crop of the button — 0.97 in 100 ms, back in 200 ms */
+function press(el,t,t0){ const d=t-t0; if(d<-10||d>320){ show(el,0); el.style.transform=''; return; }   // reset scale so a later show()/xfade on this crop doesn't inherit 0.97
+  const sc=d<100?lerp(1,.97,E.out(clamp(d/100))):lerp(.97,1,E.out(prog(d,100,200))); show(el,1,`scale(${sc})`); }
+/* show(el, opacity, extraTransform) hides fully transparent layers (keeps the loop seam pixel-exact) */
+function show(el,op,tf=''){ el.style.opacity=op; el.style.visibility=op>0.0005?'visible':'hidden'; if(tf) el.style.transform=tf; }
+
+/* touch indicator: TAP = {name:{t,x,y}} in screen px */
+let TAP={};
+function renderTouch(t){
+  let tv=null; for(const k in TAP){const p=TAP[k]; if(t>=p.t-280&&t<=p.t+400){tv=p;break;}}
+  const el=$('touch'), dot=el.querySelector('.dot'), ring=el.querySelector('.ring');
+  if(!tv){ el.style.opacity=0; return; }
+  const d=t-tv.t, fin=E.out(prog(d,-280,200)), fout=1-E.out(prog(d,170,190));
+  el.style.opacity=fin*fout; el.style.transform=`translate(${tv.x}px,${tv.y}px)`;
+  let sc=lerp(1.18,1,fin); if(d>=0) sc=d<90?lerp(1,.78,E.out(d/90)):lerp(.78,1,E.out(prog(d,130,200)));
+  dot.style.transform=`scale(${sc})`;
+  const rp=prog(d,20,480); ring.style.opacity=d>=20?.9*(1-E.out(rp)):0; ring.style.transform=`scale(${1+E.out(rp)})`;
+}
+
+/* SCENE */
+TAP = {};
+const CARDS=[['banner',300],['k1',480],['k2',560],['k3',640],['table',800],['b1',960],['b2',1040],['b3',1120]];
+const OUT=6300;
+function build(){}
+function measure(){}
+function scene(t){
+  const pOut=E.out(prog(t,OUT,420));
+  CARDS.forEach(([id,t0])=>{ const p=E.out(prog(t,t0,560)); const op=p*(1-pOut);
+    const el=$(id); show(el,op,`translateY(${(1-p)*14}px)`); el.style.filter=p<1?`blur(${3*(1-p)}px)`:'none'; });
+  // meters fill left->right after the table lands
+  [0,1,2].forEach(i=>{ const p=E.out(prog(t,1700+i*90,560)); const el=$('m'+i); const op=(p>0?1:0)*(1-pOut);
+    show(el,op); el.style.width=(72*p)+'px'; });
+  // churn line draws left->right
+  const pt=E.inout(prog(t,1750,1100)); const tr=$('trend'); show(tr,(pt>0?1:0)*(1-pOut)); tr.style.width=(282*pt)+'px';
+}
+
+
+function render(tt){ const t=((tt%T)+T)%T; scene(t); renderTouch(t); }
+
+/* ================= PLAYBACK (keep) ================= */
+const qs=new URLSearchParams(location.search);
+const frozen=qs.has('t')?+qs.get('t'):null;
+let paused=false,t0=performance.now(),tp=0;
+function tick(now){ if(frozen!==null){render(frozen);return;}
+  const t=paused?tp:now-t0; render(t);
+  if(paused) $('hud').textContent=`${Math.round(((t%T)+T)%T)} ms — duraklatıldı`;
+  requestAnimationFrame(tick); }
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){ e.preventDefault(); if(frozen!==null) return;
+    if(!paused){tp=performance.now()-t0;paused=true;document.body.classList.add('paused');}
+    else{t0=performance.now()-tp;paused=false;document.body.classList.remove('paused');} }
+  if(e.key==='r'||e.key==='R'){ t0=performance.now(); tp=0; if(paused) render(0); }
+});
+window.__T=T; window.__STAGE={w:L.w,h:L.h}; window.__render=render;
+window.__ready=(async()=>{
+  build(); await document.fonts.ready;
+  await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
+  measure(); render(frozen??0);
+  if(!qs.has('capture')){ t0=performance.now(); requestAnimationFrame(tick); }
+  return true;
+})();
+</script>
+</body>
+</html>

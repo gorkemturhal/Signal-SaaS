@@ -1,0 +1,23 @@
+# deps / build
+node_modules/
+.next/
+out-build/
+*.tsbuildinfo
+next-env.d.ts
+
+# env
+.env*
+!.env.example
+
+# OS / editor
+.DS_Store
+.claude/settings.local.json
+
+# portfolio render intermediates (large, reproducible)
+portfolio/**/raw/
+portfolio/**/assets/
+portfolio/**/assets2/
+portfolio/**/out/_frames/
+portfolio/**/out/shots/
+portfolio/**/out/*.html
+icons/
