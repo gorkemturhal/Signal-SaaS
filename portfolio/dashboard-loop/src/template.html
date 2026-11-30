@@ -23,7 +23,9 @@ body{font-family:'Be Vietnam Pro',sans-serif;-webkit-font-smoothing:antialiased;
   box-shadow:inset 0 0 0 calc(var(--bw) + 0.6px) var(--frame-bg), inset 0 0 0 calc(var(--bw) + 1.6px) var(--ring)}
 img{display:block}
 /* touch indicator */
-#touch{position:absolute;left:0;top:0;z-index:100;pointer-events:none;opacity:0}
+#touch{display:none}
+#cursor{position:absolute;left:0;top:0;width:26px;height:26px;margin:-2px 0 0 -5px;transform-origin:5px 2px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.28))}
+#cursor svg{display:block;transform-origin:5px 3px}
 #touch .dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(55,59,66,.30);box-shadow:0 0 0 1px rgba(255,255,255,.35) inset}
 #touch .ring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(55,59,66,.45)}
 #hud{position:fixed;right:10px;bottom:8px;font:500 11px/1.4 sans-serif;color:rgba(0,0,0,.35);display:none}
@@ -41,17 +43,23 @@ body.paused #hud{display:block}
  <div id="phone">
   <div id="screen">
    <!-- SCENE -->
-   <div class="ly" id="dash"><img src="{{dash}}"></div>
-   <div class="ly" id="final"><img src="{{final}}"></div>
-   <div class="crop" id="cover" style="left:256px;top:167px;width:1174px;height:78px;background:#fff"></div>
-   <div class="crop" id="mov" style="left:256px;top:245px;width:1184px;height:798px"><img src="{{mov}}"></div>
-   <div class="crop" id="phead" style="left:256px;top:80px;width:1184px;height:50px"><img src="{{phead}}"></div>
-   <div class="crop" id="pright" style="left:1024px;top:150px;width:416px;height:815px"><img src="{{pright}}"></div>
-   <div class="ly" id="planned"><img src="{{planned}}"></div>
+   <div class="ly" id="base" style="visibility:visible"><img src="{{dash}}"></div>
+   <div class="crop" id="sidereq" style="left:0;top:64px;width:241px;height:108px;clip-path:none"><img src="{{sidereq}}"></div>
+   <div id="pg" style="position:absolute;left:0;top:0;width:1440px;height:965px;background:#fff;clip-path:inset(9px 10px 0 242px round 11px 11px 0 0)">
+    <div class="ly" id="dash"><img src="{{dash}}"></div>
+    <div class="ly" id="final"><img src="{{final}}"></div>
+    <div class="crop" id="cover" style="left:256px;top:167px;width:1174px;height:78px;background:#fff"></div>
+    <div class="crop" id="mov" style="left:256px;top:245px;width:1184px;height:798px"><img src="{{mov}}"></div>
+    <div class="crop" id="phead" style="left:256px;top:80px;width:1184px;height:50px"><img src="{{phead}}"></div>
+    <div class="crop" id="pwhite" style="left:1010px;top:140px;width:430px;height:825px;background:#fff"></div>
+    <div class="crop" id="pright" style="left:1024px;top:150px;width:416px;height:815px"><img src="{{pright}}"></div>
+    <div class="ly" id="planned"><img src="{{planned}}"></div>
+   </div>
    <div class="crop" id="decide" style="left:1310px;top:635px;width:68px;height:36px"><img src="{{decide}}"></div>
    <div class="crop" id="planit" style="left:1220px;top:615px;width:152px;height:36px"><img src="{{planit}}"></div>
    <div class="crop" id="back" style="left:252px;top:16px;width:40px;height:40px"><img src="{{back}}"></div>
    <div class="crop" id="toast" style="left:632px;top:53px;width:408px;height:108px;clip-path:none"><img src="{{toast}}"></div>
+   <div id="cursor"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 2.5V19.6l4.3-4.1 2.9 6.4 2.9-1.3-2.9-6.3h6.1z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
 
    <div id="touch"><div class="ring"></div><div class="dot"></div></div>
   </div>
@@ -151,34 +159,54 @@ function renderTouch(t){
 }
 
 /* SCENE */
+// Desktop: a real arrow cursor glides between targets (no mobile touch dot). Pages never double-expose:
+// the old page leaves in 140 ms, then the new one enters (opacity + 10 px rise, 300 ms). The sidebar never moves.
 TAP = { decide:{t:1700,x:1344,y:653}, plan:{t:4700,x:1296,y:633}, back:{t:9300,x:272,y:36} };
-const ALL=['dash','final','cover','mov','phead','pright','planned','toast'];
+const REST=[1180,820];
+const MOVES=[ // [start, duration, x, y]
+  [850,750,1344,653],[3850,750,1296,633],[5250,700,1170,760],[8450,700,272,36],[10200,1000,REST[0],REST[1]] ];
+const EC=bezier(.45,0,.2,1);
+function cursorAt(t){ let [x,y]=REST, px=x, py=y;
+  for(const [t0,d,tx,ty] of MOVES){ if(t<t0) break; const p=EC(prog(t,t0,d)), dx=tx-px, dy=ty-py;
+    const bow=Math.sin(Math.PI*p)*0.06; x=px+dx*p - dy*bow; y=py+dy*p + dx*bow; px=tx; py=ty; if(p<1) break; x=tx; y=ty; }
+  return [x,y]; }
+function renderCursor(t){ const [x,y]=cursorAt(t); let sc=1;
+  for(const k in TAP){ const d=t-TAP[k].t; if(d>=-10&&d<300) sc=d<80?lerp(1,.86,E.out(clamp(d/80))):lerp(.86,1,E.out(prog(d,80,200))); }
+  const c=$('cursor'); c.style.transform=`translate(${x}px,${y}px)`; c.firstChild.style.transform=`scale(${sc})`; }
+/* route(t, tap): old page out 140 ms, then new page in 300 ms -> {out, inn} */
+const route=(t,t0)=>({out:E.out(prog(t,t0+80,140)), inn:E.out(prog(t,t0+220,300))});
+const enter=(el,p)=>{ if(p>0) show(el,p,`translateY(${10*(1-p)}px)`); };
+const ALL=['dash','final','cover','mov','phead','pwhite','pright','planned','toast','sidereq'];
 function build(){}
 function measure(){}
 function scene(t){
   ALL.forEach(id=>{const e=$(id); show(e,0); e.style.filter='none'; e.style.transform='';});
-  const pIn=E.out(prog(t,TAP.decide.t+120,380));            // dash -> request detail
-  const pSlide=E.inout(prog(t,TAP.plan.t+160,520));          // banner collapses, body slides up
-  const pNew=E.out(prog(t,TAP.plan.t+620,320));              // changed regions -> planned
-  const pBack=E.out(prog(t,TAP.back.t+60,440));              // planned -> dash (exit faster)
-  const planned=t>=TAP.plan.t+620+320;
-  if(t<TAP.decide.t+120){ show($('dash'),1); }
-  else if(t<TAP.plan.t+160){ if(pIn<1){ show($('dash'),1); $('dash').style.filter=`blur(${3*pIn}px)`; show($('final'),pIn); $('final').style.filter=`blur(${3*(1-pIn)}px)`; } else show($('final'),1); }
-  else if(!planned){
-    show($('final'),1); show($('cover'),pSlide>0?1:0); $('cover').style.opacity=pSlide;
-    show($('mov'),1,`translateY(${-78*pSlide}px)`);
-    if(pNew>0){ show($('phead'),pNew); $('phead').style.filter=`blur(${3*(1-pNew)}px)`; show($('pright'),pNew); $('pright').style.filter=`blur(${3*(1-pNew)}px)`; }
+  const r1=route(t,TAP.decide.t), r2=route(t,TAP.back.t), P=TAP.plan.t;
+  let fDash=1, fPlan=1, fBack=1;
+  // sidebar: "Requests" becomes the active item while on the request page
+  const side=E.ease(prog(t,TAP.decide.t+80,180))*(1-E.ease(prog(t,TAP.back.t+80,180)));
+  show($('sidereq'),side);
+  if(t<TAP.decide.t+80) show($('dash'),1);
+  else if(t<P+120){ fDash=1-r1.out; if(r1.out<1) show($('dash'),1-r1.out); enter($('final'),r1.inn); }
+  else if(t<P+900){
+    // Plan it: the banner collapses and the body slides up; the decision column swaps out, then in
+    const slide=E.inout(prog(t,P+120,420)), wipe=E.out(prog(t,P+120,140)), nin=E.out(prog(t,P+300,300)), head=E.ease(prog(t,P+200,220));
+    fPlan=1-wipe;
+    show($('final'),1); show($('cover'),slide); show($('mov'),1,`translateY(${-78*slide}px)`);
+    show($('pwhite'),wipe); enter($('pright'),nin); show($('phead'),head);
   }
-  else if(t<TAP.back.t+60){ show($('planned'),1); }
-  else { if(pBack<1){ show($('dash'),1); $('dash').style.filter=`blur(${3*(1-pBack)}px)`; show($('planned'),1-pBack); $('planned').style.filter=`blur(${3*pBack}px)`; } else show($('dash'),1); }
-  // toast
-  const tin=E.out(prog(t,5600,380)), tout=E.out(prog(t,8400,240));
-  const to=tin*(1-tout); if(to>0&&t<TAP.back.t){ show($('toast'),to,`translateY(${-14*(1-tin)}px)`); }
-  press($('decide'),t,TAP.decide.t); press($('planit'),t,TAP.plan.t); press($('back'),t,TAP.back.t);
+  else if(t<TAP.back.t+80) show($('planned'),1);
+  else { fBack=1-r2.out; if(r2.out<1) show($('planned'),1-r2.out); enter($('dash'),r2.inn); if(r2.inn>=1) show($('dash'),1); }
+  // toast: drops in from the top, leaves faster than it came
+  const tin=E.out(prog(t,5600,320)), tout=E.out(prog(t,8400,200));
+  const to=tin*(1-tout); if(to>0&&t<TAP.back.t) show($('toast'),to,`translateY(${-10*(1-tin)}px)`);
+  press($('decide'),t,TAP.decide.t); $('decide').style.opacity*=fDash;
+  press($('planit'),t,P); $('planit').style.opacity*=fPlan;
+  press($('back'),t,TAP.back.t); $('back').style.opacity*=fBack;
 }
 
 
-function render(tt){ const t=((tt%T)+T)%T; scene(t); renderTouch(t); }
+function render(tt){ const t=((tt%T)+T)%T; scene(t); renderCursor(t); }
 
 /* ================= PLAYBACK (keep) ================= */
 const qs=new URLSearchParams(location.search);
