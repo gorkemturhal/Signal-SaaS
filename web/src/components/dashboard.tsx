@@ -66,7 +66,7 @@ export function Kpis() {
 
 export function TopRequests() {
   const router = useRouter();
-  const cols = "grid grid-cols-[446px_84px_140px_226px_1fr] items-center";
+  const cols = "-mx-2 grid grid-cols-[minmax(220px,3.2fr)_minmax(72px,0.6fr)_minmax(96px,1fr)_minmax(180px,1.6fr)_minmax(190px,1.45fr)] items-center gap-x-4 px-2";
   return (
     <Card className="flex flex-col gap-4">
       <CardHeader title="Top requests by revenue" action="View all 46" />
@@ -74,8 +74,8 @@ export function TopRequests() {
         <div role="row" className={`${cols} border-b border-border-subtle`}>
           {["Request", "Customers"].map((h) => <span key={h} role="columnheader" className="py-1 t-caption text-text-secondary">{h}</span>)}
           <span role="columnheader" className="flex items-center gap-0.5 py-1 t-caption text-text-secondary">Requested ARR <Icon name="chevron-down" /></span>
-          <span role="columnheader" className="py-1 pl-8 t-caption text-text-secondary">Share at churn risk</span>
-          <span role="columnheader" className="py-1 pl-4 t-caption text-text-secondary">Status</span>
+          <span role="columnheader" className="py-1 pl-4 t-caption text-text-secondary">Share at churn risk</span>
+          <span role="columnheader" className="py-1 t-caption text-text-secondary">Status</span>
         </div>
         {TOP_REQUESTS.map((r, i) => (
           <div
@@ -84,7 +84,7 @@ export function TopRequests() {
             tabIndex={0}
             onClick={() => router.push(`/requests/${r.slug}`)}
             onKeyDown={(e) => e.key === "Enter" && router.push(`/requests/${r.slug}`)}
-            className={`group ${cols} cursor-pointer py-3 transition-colors hover:bg-bg-subtle/60 focus-visible:outline-2 focus-visible:outline-border-focus ${i < TOP_REQUESTS.length - 1 ? "border-b border-border-subtle" : ""}`}
+            className={`group ${cols} cursor-pointer rounded-control py-3 transition-colors hover:bg-bg-subtle focus-visible:outline-2 focus-visible:outline-border-focus ${i < TOP_REQUESTS.length - 1 ? "border-b border-border-subtle" : ""}`}
           >
             <div role="cell" className="flex flex-col gap-1">
               <span className="t-label-md text-text-primary">{r.name}</span>
@@ -92,7 +92,7 @@ export function TopRequests() {
             </div>
             <span role="cell" className="t-num-sm text-text-primary">{r.customers}</span>
             <span role="cell" className="t-num-sm text-text-primary">{r.arr}</span>
-            <div role="cell" className="flex items-center gap-3 pl-8">
+            <div role="cell" className="flex items-center gap-3 pl-4">
               {r.risk ? (
                 <>
                   <SegmentMeter value={r.risk.meter} />
@@ -104,7 +104,7 @@ export function TopRequests() {
                 <span className="t-num-sm text-text-tertiary">–</span>
               )}
             </div>
-            <div role="cell" className="flex items-center gap-3 pl-4">
+            <div role="cell" className="flex items-center gap-3">
               <StatusBadge status={r.status} />
               {r.decide && (
                 <span onClick={(e) => e.stopPropagation()}>
@@ -119,37 +119,42 @@ export function TopRequests() {
   );
 }
 
-const LINE = "M0 103.74 L24.64 97.5 L49.27 88.92 L73.91 93.6 L98.55 75.66 L123.18 74.1 L147.82 64.74 L172.45 52.26 L197.09 42.12 L221.73 35.1 L246.36 17.16 L271 0";
 export function ChurnTrend() {
+  // Plot area keeps Figma's proportions but stretches with the card: x in % of width, y in px.
+  const H = 145;
+  const pts: [number, number][] = [[0,103.74],[24.64,97.5],[49.27,88.92],[73.91,93.6],[98.55,75.66],[123.18,74.1],[147.82,64.74],[172.45,52.26],[197.09,42.12],[221.73,35.1],[246.36,17.16],[271,0]];
+  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
+  const pct = (x: number) => `${(x / 271) * 100}%`;
   return (
     <Card className="flex flex-col gap-2">
       <CardHeader title="Churn risk trend" action="View report" />
-      <div className="relative h-[234px]">
-        <p className="absolute top-1.5 left-0 t-caption text-text-secondary">Last 12 weeks · up $133k, now $485k</p>
-        {[["$500k", 44], ["$400k", 122], ["$300k", 200]].map(([l, y]) => (
-          <div key={l} className="absolute right-3 left-0 flex items-center gap-2" style={{ top: Number(y) }}>
-            <span className="w-[37px] t-caption text-text-tertiary">{l}</span>
-            <span className="h-px flex-1 bg-border-subtle" />
-          </div>
-        ))}
-        <svg className="absolute top-[64px] left-[45px] overflow-visible" width="271" height="145" viewBox="0 0 271 145" aria-label="ARR at churn risk rose from $352k to $485k">
-          <defs>
-            <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--color-data-negative)" stopOpacity=".14" />
-              <stop offset="1" stopColor="var(--color-data-negative)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d={`${LINE} L271 144.3 L0 144.3 Z`} fill="url(#area)" />
-          <path d={LINE} fill="none" stroke="var(--color-data-negative)" strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="246.36" cy="17.16" r="3.5" fill="var(--color-bg-surface)" stroke="var(--color-data-negative)" strokeWidth="1.5" />
-          <circle cx="271" cy="0" r="5" fill="var(--color-data-negative)" />
-        </svg>
-        <span className="absolute top-[50px] left-[152px] rounded border border-border-default bg-bg-surface px-1.5 py-0.5 t-caption text-text-primary">Slack blocker · +$22k</span>
-        <div className="absolute top-[216px] left-[45px] t-caption text-text-tertiary">
-          <span className="absolute left-0">Aug&nbsp;18</span>
-          <span className="absolute left-[79px]">Sep&nbsp;15</span>
-          <span className="absolute left-[179px]">Oct&nbsp;13</span>
-          <span className="absolute left-[237px]">Nov&nbsp;3</span>
+      <p className="pt-1.5 t-caption text-text-secondary">Last 12 weeks · up $133k, now $485k</p>
+      <div className="grid grid-cols-[37px_1fr] gap-x-2 pt-2 pr-3">
+        <div className="relative t-caption text-text-tertiary" style={{ height: H + 16 }}>
+          {[["$500k", 4], ["$400k", 82], ["$300k", 160]].map(([l, y]) => <span key={l} className="absolute left-0" style={{ top: y }}>{l}</span>)}
+        </div>
+        <div className="relative" style={{ height: H + 16 }}>
+          {[12, 90, 168].map((y) => <span key={y} className="absolute inset-x-0 h-px bg-border-subtle" style={{ top: y }} />)}
+          <svg className="absolute inset-x-0 top-[24px] h-[145px] w-full overflow-visible" viewBox={`0 0 271 ${H}`} preserveAspectRatio="none" role="img" aria-label="ARR at churn risk rose from $352k to $485k over 12 weeks">
+            <defs>
+              <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="var(--color-data-negative)" stopOpacity=".14" />
+                <stop offset="1" stopColor="var(--color-data-negative)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={`${d} L271 144.3 L0 144.3 Z`} fill="url(#area)" />
+            <path d={d} fill="none" stroke="var(--color-data-negative)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className="absolute size-2 -translate-1/2 rounded-full border-[1.5px] border-data-negative bg-bg-surface" style={{ left: pct(246.36), top: 24 + 17.16 }} />
+          <span className="absolute size-2.5 -translate-1/2 rounded-full bg-data-negative" style={{ left: "100%", top: 24 }} />
+          <span className="absolute -translate-x-full rounded border border-border-default bg-bg-surface px-1.5 py-0.5 t-caption whitespace-nowrap text-text-primary" style={{ left: `calc(${pct(246.36)} - 6px)`, top: 0 }}>Slack blocker · +$22k</span>
+        </div>
+        <span />
+        <div className="relative h-4 t-caption text-text-tertiary">
+          <span className="absolute left-0">Aug 18</span>
+          <span className="absolute -translate-x-1/2" style={{ left: pct(98.55) }}>Sep 15</span>
+          <span className="absolute -translate-x-1/2" style={{ left: pct(197.09) }}>Oct 13</span>
+          <span className="absolute right-0">Nov 3</span>
         </div>
       </div>
     </Card>
