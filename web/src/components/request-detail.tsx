@@ -5,11 +5,12 @@ import { Icon } from "./Icon";
 import { InsightBanner } from "./InsightBanner";
 import { Toast } from "./Toast";
 import { Badge, Button, ButtonLink, Card, CardHeader, Checkbox, Collapse, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
-import { SLACK_REQUEST as R } from "@/lib/data";
+import type { Account, RequestDetail as Req } from "@/lib/requests";
 
-type Decision = { reason: string; notify: boolean };
+type Decision = { icon: string; label: string; meta: string; reason: string; notify: boolean };
+const PLANNED = { icon: "status-planned", label: "Planned for Q1", meta: "Board · Next" };
 
-function TopBar() {
+function TopBar({ R }: { R: Req }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-3">
@@ -37,13 +38,13 @@ function TopBar() {
   );
 }
 
-function Messages() {
+function Messages({ R }: { R: Req }) {
   return (
     <Card className="flex flex-col gap-4">
-      <CardHeader title="Messages" action="View all 132" />
+      <CardHeader title="Messages" action={`View all ${R.messages}`} />
       <div>
-        {R.messages.map((m, i) => (
-          <article key={m.who} className={`flex flex-col gap-3 ${i ? "pt-4" : ""} ${i < R.messages.length - 1 ? "border-b border-border-subtle pb-4" : ""}`}>
+        {R.quotes.map((m, i) => (
+          <article key={m.who} className={`flex flex-col gap-3 ${i ? "pt-4" : ""} ${i < R.quotes.length - 1 ? "border-b border-border-subtle pb-4" : ""}`}>
             <div className="flex flex-col gap-2">
               <p className="t-body-md text-text-primary">{m.quote}</p>
               <div className="flex gap-1">
@@ -63,7 +64,7 @@ function Messages() {
   );
 }
 
-function AccountRow({ a, risk }: { a: (typeof R.atRisk)[number]; risk?: boolean }) {
+function AccountRow({ a, risk }: { a: Account; risk?: boolean }) {
   return (
     <div className="flex items-center gap-3 py-2">
       <Logo name={a.logo} size={28} />
@@ -80,20 +81,25 @@ function AccountRow({ a, risk }: { a: (typeof R.atRisk)[number]; risk?: boolean 
   );
 }
 
-function Customers() {
+function Customers({ R }: { R: Req }) {
+  const others = R.customers - R.atRisk.length;
   return (
     <Card className="flex flex-col gap-4">
       <div className="flex items-start justify-between">
         <div className="flex flex-col gap-1">
           <h2 className="t-heading-section">Customers</h2>
-          <p className="t-body-sm text-text-secondary">29 customers · $58k at risk</p>
+          <p className="t-body-sm text-text-secondary">{R.customers} customers{R.risk ? ` · ${R.risk.amount} at risk` : ""}</p>
         </div>
-        <Button variant="ghost">View all 29</Button>
+        <Button variant="ghost">View all {R.customers}</Button>
       </div>
-      <p className="t-overline text-status-error-text">At risk · 2</p>
-      <div className="-mt-3">{R.atRisk.map((a) => <AccountRow key={a.name} a={a} risk />)}</div>
-      <div className="h-px bg-border-subtle" />
-      <p className="t-overline text-text-tertiary">Others · 27</p>
+      {R.atRisk.length > 0 && (
+        <>
+          <p className="t-overline text-status-error-text">At risk · {R.atRisk.length}</p>
+          <div className="-mt-3">{R.atRisk.map((a) => <AccountRow key={a.name} a={a} risk />)}</div>
+          <div className="h-px bg-border-subtle" />
+        </>
+      )}
+      <p className="t-overline text-text-tertiary">{R.atRisk.length ? "Others" : "All"} · {others}</p>
       <div className="-mt-3">{R.others.map((a) => <AccountRow key={a.name} a={a} />)}</div>
     </Card>
   );
@@ -108,8 +114,8 @@ function Property({ icon, label, children }: { icon: string; label: string; chil
   );
 }
 
-function DecisionCard({ decision, onPlan, onDecline, onChange }: {
-  decision: Decision | null; onPlan: (d: Decision) => void; onDecline: (d: Decision) => void; onChange: () => void;
+function DecisionCard({ R, decision, justPlanned, onPlan, onDecline, onChange }: {
+  R: Req; decision: Decision | null; justPlanned: boolean; onPlan: (d: Decision) => void; onDecline: (d: Decision) => void; onChange: () => void;
 }) {
   const [reason, setReason] = useState("");
   const [notify, setNotify] = useState(true);
@@ -117,30 +123,32 @@ function DecisionCard({ decision, onPlan, onDecline, onChange }: {
     <Card className="flex flex-col gap-4">
       <h2 className="t-heading-section">Decision</h2>
       <div className="flex flex-col gap-3">
-        <Property icon="dollar" label="Requested ARR"><span className="t-num-sm">$412k</span></Property>
-        <Property icon="alert-triangle" label="At churn risk"><SegmentMeter value={2} /><span className="t-num-sm text-data-negative">$58k</span></Property>
-        <Property icon="users" label="Customers"><span className="t-num-sm">29</span></Property>
-        <Property icon="message" label="Messages"><span className="t-body-md">132 · 31 pending</span></Property>
-        <Property icon="clock" label="Open for"><span className="t-body-md">83 days</span></Property>
+        <Property icon="dollar" label="Requested ARR"><span className="t-num-sm">{R.arr}</span></Property>
+        <Property icon="alert-triangle" label="At churn risk">
+          {R.risk ? <><SegmentMeter value={R.risk.meter} /><span className="t-num-sm text-data-negative">{R.risk.amount}</span></> : <span className="t-body-md text-text-tertiary">None</span>}
+        </Property>
+        <Property icon="users" label="Customers"><span className="t-num-sm">{R.customers}</span></Property>
+        <Property icon="message" label="Messages"><span className="t-body-md">{R.messages}{R.pending ? ` · ${R.pending} pending` : ""}</span></Property>
+        <Property icon="clock" label={R.status === "Shipped" ? "Was open for" : "Open for"}><span className="t-body-md">{R.openFor}</span></Property>
       </div>
 
       {decision ? (
         <div key="done" className="enter flex flex-col gap-3 rounded-inset bg-bg-subtle p-4">
           <div className="flex items-center gap-2">
-            <Icon name="status-planned" className="text-icon-primary" />
-            <span className="flex-1 t-label-md">Planned for Q1</span>
-            <span className="t-caption text-text-tertiary">Board · Next</span>
+            <Icon name={decision.icon} className="text-icon-primary" />
+            <span className="flex-1 t-label-md">{decision.label}</span>
+            <span className="t-caption text-text-tertiary">{decision.meta}</span>
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="t-caption text-text-tertiary">Reason</span>
-            <p className="t-body-sm text-text-primary">{decision.reason || "Renewal blocker for Arcadia Labs. Starting with Slack alert controls, then email digests."}</p>
+            <p className="t-body-sm text-text-primary">{decision.reason || R.defaultReason}</p>
           </div>
           {decision.notify && (
-            <span className="flex items-center gap-1.5 t-caption text-text-secondary"><Icon name="check" size={14} className="text-icon-secondary" />29 customers will be notified when it ships</span>
+            <span className="flex items-center gap-1.5 t-caption text-text-secondary"><Icon name="check" size={14} className="text-icon-secondary" />{R.customers} customers will be notified when it ships</span>
           )}
         </div>
       ) : (
-        <form key="form" id="decide" className="enter flex flex-col gap-4 rounded-inset bg-bg-canvas p-4" onSubmit={(e) => { e.preventDefault(); onPlan({ reason, notify }); }}>
+        <form key="form" id="decide" className="enter flex flex-col gap-4 rounded-inset bg-bg-canvas p-4" onSubmit={(e) => { e.preventDefault(); onPlan({ ...PLANNED, reason, notify }); }}>
           <label className="flex flex-col gap-1.5">
             <span className="t-label-sm text-text-primary">Reason</span>
             <input
@@ -151,9 +159,9 @@ function DecisionCard({ decision, onPlan, onDecline, onChange }: {
             />
             <span className="t-caption text-text-tertiary">Shown to your team and in the customer update.</span>
           </label>
-          <Checkbox checked={notify} onChange={setNotify}>Notify 29 customers when it ships</Checkbox>
+          <Checkbox checked={notify} onChange={setNotify}>Notify {R.customers} customers when it ships</Checkbox>
           <div className="grid grid-cols-2 gap-2">
-            <Button type="button" onClick={() => onDecline({ reason, notify })}>Not planned</Button>
+            <Button type="button" onClick={() => onDecline({ icon: "close", label: "Not planned", meta: "Board · Closed", reason, notify: false })}>Not planned</Button>
             <Button type="submit" variant="primary">Plan it</Button>
           </div>
         </form>
@@ -161,24 +169,33 @@ function DecisionCard({ decision, onPlan, onDecline, onChange }: {
 
       {decision && (
         <div className="enter grid grid-cols-2 gap-2">
-          <Button onClick={onChange}>Change decision</Button>
-          <ButtonLink href={`/board?planned=${R.slug}`} variant="primary">Open on board</ButtonLink>
+          {R.notify ? (
+            <>
+              <ButtonLink href="/board">Open on board</ButtonLink>
+              <ButtonLink href={`/notify/${R.slug}`} variant="primary">{R.notify === "sent" ? "View update" : "Notify customers"}</ButtonLink>
+            </>
+          ) : (
+            <>
+              <Button onClick={onChange}>Change decision</Button>
+              <ButtonLink href={justPlanned ? `/board?planned=${R.slug}` : "/board"} variant="primary">Open on board</ButtonLink>
+            </>
+          )}
         </div>
       )}
     </Card>
   );
 }
 
-function Activity({ planned }: { planned: boolean }) {
+function Activity({ R, planned }: { R: Req; planned: boolean }) {
   const items = planned
-    ? [{ icon: "status-planned", title: "Planned by Emily Carter", desc: "Moved to Next · 29 to notify", date: "Just now" }, ...R.activity]
+    ? [{ icon: "status-planned", title: "Planned by Emily Carter", desc: `Moved to Next · ${R.customers} to notify`, date: "Just now" }, ...R.activity]
     : R.activity;
   return (
     <Card className="flex flex-col gap-4">
       <h2 className="t-heading-section">Activity</h2>
       <ol>
         {items.map((a, i) => (
-          <li key={a.title} className={`relative flex gap-3 pb-4 last:pb-0 ${a.title.startsWith("Planned by") ? "enter" : ""}`}>
+          <li key={a.title} className={`relative flex gap-3 pb-4 last:pb-0 ${planned && i === 0 ? "enter" : ""}`}>
             {i < items.length - 1 && <span aria-hidden className="absolute top-7 bottom-0 left-[13px] w-px bg-border-default" />}
             <span className={`grid size-7 shrink-0 place-items-center rounded-full ${"risk" in a && a.risk ? "bg-status-error-bg text-status-error-text" : "bg-bg-subtle text-icon-secondary"}`}>
               <Icon name={a.icon} size={14} />
@@ -197,43 +214,50 @@ function Activity({ planned }: { planned: boolean }) {
   );
 }
 
-export function RequestDetail() {
-  const [decision, setDecision] = useState<Decision | null>(null);
-  const [banner, setBanner] = useState(true);
+export function RequestDetail({ R }: { R: Req }) {
+  const initial: Decision | null = R.decided ? { ...R.decided, notify: false } : null;
+  const [decision, setDecision] = useState<Decision | null>(initial);
+  const [banner, setBanner] = useState(!!R.insight);
   const [toast, setToast] = useState<string | null>(null);
-  const prevBanner = useRef(true);
-  const planned = !!decision;
+  const prevBanner = useRef(banner);
+  const justPlanned = !R.decided && !!decision;
+  const status = justPlanned ? (decision!.label === "Not planned" ? R.status : "Planned") : R.status;
 
-  const plan = (d: Decision) => { prevBanner.current = banner; setDecision(d); setBanner(false); setToast("Moved to Next on the board"); };
-  const undo = () => { setDecision(null); setBanner(prevBanner.current); };
+  const plan = (d: Decision) => {
+    prevBanner.current = banner; setDecision(d); setBanner(false);
+    setToast(d.label === "Not planned" ? "Marked as not planned" : "Moved to Next on the board");
+  };
+  const undo = () => { setDecision(initial); setBanner(prevBanner.current); };
 
   return (
     <>
-      <TopBar />
+      <TopBar R={R} />
       <header className="flex items-center gap-3 px-8 pt-6">
         <div className="flex flex-1 flex-col gap-2">
           <div className="flex items-center gap-2">
             <h1 className="t-heading-xl">{R.name}</h1>
-            <span key={planned ? "planned" : "considering"} className="swap"><StatusBadge status={planned ? "Planned" : "Considering"} /></span>
+            <span key={status} className="swap"><StatusBadge status={status} /></span>
           </div>
           <p className="t-body-md">{R.description}</p>
         </div>
-        <span key={planned ? "p" : "c"} className="swap t-caption text-text-tertiary">{planned ? "Planned just now by Emily Carter" : "Opened Aug 18 · updated 2 h ago"}</span>
+        <span key={justPlanned ? "p" : "c"} className="swap t-caption text-text-tertiary">{justPlanned ? `${decision!.label === "Not planned" ? "Closed" : "Planned"} just now by Emily Carter` : `Opened ${R.opened} · updated ${R.updated}`}</span>
       </header>
       <div className="flex flex-col gap-6 px-8 pt-6 pb-8">
-        <Collapse open={banner}>
-          <InsightBanner
-            message="31 pending messages may be two separate asks."
-            detail="Email digests and Slack alerts · 81% confidence"
-            action={<Button>Review split</Button>}
-            onDismiss={() => setBanner(false)}
-          />
-        </Collapse>
+        {R.insight && (
+          <Collapse open={banner}>
+            <InsightBanner
+              message={R.insight.message}
+              detail={R.insight.detail}
+              action={<Button>Review split</Button>}
+              onDismiss={() => setBanner(false)}
+            />
+          </Collapse>
+        )}
         <div className="grid grid-cols-[1fr_360px] items-start gap-6">
-          <div className="flex flex-col gap-6"><Messages /><Customers /></div>
+          <div className="flex flex-col gap-6"><Messages R={R} /><Customers R={R} /></div>
           <div className="flex flex-col gap-6">
-            <DecisionCard decision={decision} onPlan={plan} onDecline={plan} onChange={() => setDecision(null)} />
-            <Activity planned={planned} />
+            <DecisionCard R={R} decision={decision} justPlanned={justPlanned} onPlan={plan} onDecline={plan} onChange={() => setDecision(null)} />
+            <Activity R={R} planned={justPlanned && decision!.label !== "Not planned"} />
           </div>
         </div>
       </div>

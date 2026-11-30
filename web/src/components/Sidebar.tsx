@@ -12,7 +12,10 @@ const MAIN = [
   { href: "/board", icon: "board", label: "Board", match: "/board" },
   { href: "#", icon: "link", label: "Sources" },
 ];
-const PINNED = ["Mobile calendar view", "SSO & SCIM provisioning"];
+const PINNED = [
+  { href: "/requests/mobile-calendar-view", label: "Mobile calendar view" },
+  { href: "/requests/sso-scim-provisioning", label: "SSO & SCIM provisioning" },
+];
 
 function Item({ href, icon, label, count, active }: { href: string; icon: string; label: string; count?: number; active?: boolean }) {
   return (
@@ -49,7 +52,7 @@ export function Sidebar() {
 
       <nav className="flex flex-col gap-0.5" aria-label="Main">
         {MAIN.map((i) => (
-          <Item key={i.label} {...i} active={i.match ? path.startsWith(i.match) : path === i.href} />
+          <Item key={i.label} {...i} active={i.match ? path.startsWith(i.match) && !PINNED.some((p) => p.href === path) : path === i.href} />
         ))}
       </nav>
 
@@ -58,7 +61,7 @@ export function Sidebar() {
           <span className="text-[13px] leading-4">Pinned</span>
           <button aria-label="Pin a request" className="text-icon-tertiary"><Icon name="plus" /></button>
         </div>
-        {PINNED.map((p) => <Item key={p} href="#" icon="pin" label={p} />)}
+        {PINNED.map((p) => <Item key={p.href} href={p.href} icon="pin" label={p.label} active={path === p.href} />)}
       </div>
 
       <div className="mt-auto flex flex-col gap-0.5">

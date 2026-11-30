@@ -1,15 +1,19 @@
+import { notFound } from "next/navigation";
 import { AppShell } from "@/components/Sidebar";
 import { RequestDetail } from "@/components/request-detail";
+import { REQUEST_SLUGS, getRequest } from "@/lib/requests";
 
 export function generateStaticParams() {
-  return [{ slug: "slack-notifications-too-noisy" }];
+  return REQUEST_SLUGS.map((slug) => ({ slug }));
 }
 
-export default function RequestPage() {
-  // Every request opens the Slack notifications story for now; other requests are mocked by the same data.
+export default async function RequestPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const request = getRequest(slug);
+  if (!request) notFound();
   return (
     <AppShell>
-      <RequestDetail />
+      <RequestDetail key={slug} R={request} />
     </AppShell>
   );
 }

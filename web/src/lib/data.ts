@@ -37,10 +37,10 @@ export const KPIS = [
 ];
 
 export const CUSTOMER_UPDATES = [
-  { title: "Bulk edit tasks", customers: "22 customers", second: { icon: "clock", label: "Waiting 12 days" }, action: "notify" as const },
-  { title: "Dark mode for Gantt", customers: "12 customers", second: { icon: "clock", label: "Waiting 19 days", warning: true }, action: "notify" as const },
-  { title: "Recurring tasks", customers: "9 customers", second: { icon: "calendar", label: "Nov 8" }, badge: { tone: "info" as const, label: "Scheduled" } },
-  { title: "Custom fields", customers: "31 customers", second: { icon: "calendar", label: "Oct 12" }, badge: { tone: "success" as const, label: "Notified" } },
+  { slug: "bulk-edit-tasks", title: "Bulk edit tasks", customers: "22 customers", second: { icon: "clock", label: "Waiting 12 days" }, action: "notify" as const },
+  { slug: "dark-mode-gantt", title: "Dark mode for Gantt", customers: "12 customers", second: { icon: "clock", label: "Waiting 19 days", warning: true }, action: "notify" as const },
+  { slug: "recurring-tasks", title: "Recurring tasks", customers: "9 customers", second: { icon: "calendar", label: "Nov 8" }, badge: { tone: "info" as const, label: "Scheduled" } },
+  { slug: "custom-fields", title: "Custom fields", customers: "31 customers", second: { icon: "calendar", label: "Oct 12" }, badge: { tone: "success" as const, label: "Notified" } },
 ];
 
 export const LATEST_MESSAGES = [
