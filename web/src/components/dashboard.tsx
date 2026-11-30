@@ -71,7 +71,7 @@ export function TopRequests() {
     <Card className="flex flex-col gap-4">
       <CardHeader title="Top requests by revenue" action="View all 46" />
       <div role="table" aria-label="Top requests by revenue">
-        <div role="row" className={`${cols} border-b border-border-subtle`}>
+        <div role="row" className={`${cols} relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity [&:has(+[role=row]:hover)]:after:opacity-0`}>
           {["Request", "Customers"].map((h) => <span key={h} role="columnheader" className="py-1 t-caption text-text-secondary">{h}</span>)}
           <span role="columnheader" className="flex items-center gap-0.5 py-1 t-caption text-text-secondary">Requested ARR <Icon name="chevron-down" /></span>
           <span role="columnheader" className="py-1 pl-4 t-caption text-text-secondary">Share at churn risk</span>
@@ -84,7 +84,7 @@ export function TopRequests() {
             tabIndex={0}
             onClick={() => router.push(`/requests/${r.slug}`)}
             onKeyDown={(e) => e.key === "Enter" && router.push(`/requests/${r.slug}`)}
-            className={`group ${cols} cursor-pointer rounded-control py-3 transition-colors hover:bg-bg-subtle focus-visible:outline-2 focus-visible:outline-border-focus ${i < TOP_REQUESTS.length - 1 ? "border-b border-border-subtle" : ""}`}
+            className={`group ${cols} cursor-pointer rounded-control py-3 transition-colors hover:bg-bg-subtle hover:after:opacity-0 focus-visible:outline-2 focus-visible:outline-border-focus ${i < TOP_REQUESTS.length - 1 ? "relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle after:transition-opacity [&:has(+[role=row]:hover)]:after:opacity-0" : ""}`}
           >
             <div role="cell" className="flex flex-col gap-1">
               <span className="t-label-md text-text-primary">{r.name}</span>
