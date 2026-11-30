@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { InsightBanner } from "./InsightBanner";
-import { Badge, Button, ButtonLink, Card, CardHeader, Checkbox, Collapse, iconButtonClass, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
+import { Toast } from "./Toast";
+import { Badge, Button, ButtonLink, Card, CardHeader, Checkbox, Collapse, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
 import { SLACK_REQUEST as R } from "@/lib/data";
 
 type Decision = { reason: string; notify: boolean };
@@ -193,41 +194,6 @@ function Activity({ planned }: { planned: boolean }) {
         ))}
       </ol>
     </Card>
-  );
-}
-
-function Toast({ text, onUndo, onClose }: { text: string; onUndo: () => void; onClose: () => void }) {
-  const [leaving, setLeaving] = useState(false);
-  const remaining = useRef(6000);
-  const startedAt = useRef(0);
-  const timer = useRef<number | undefined>(undefined);
-
-  // Exit is faster than enter; unmount once the exit transition has played.
-  const close = useCallback(() => { setLeaving(true); window.setTimeout(onClose, 160); }, [onClose]);
-  const pause = useCallback(() => { window.clearTimeout(timer.current); remaining.current -= Date.now() - startedAt.current; }, []);
-  const resume = useCallback(() => { startedAt.current = Date.now(); timer.current = window.setTimeout(close, Math.max(remaining.current, 0)); }, [close]);
-
-  useEffect(() => {
-    resume();
-    // Don't let the toast expire while the tab is hidden.
-    const onVisibility = () => (document.hidden ? pause() : resume());
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => { window.clearTimeout(timer.current); document.removeEventListener("visibilitychange", onVisibility); };
-  }, [pause, resume]);
-
-  return (
-    <div
-      role="status"
-      data-leaving={leaving}
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      className="toast fixed right-6 bottom-6 z-50 flex items-center gap-3 rounded-inset bg-bg-surface py-2.5 pr-2.5 pl-3 shadow-popover"
-    >
-      <Icon name="check-circle" className="text-status-success-solid" />
-      <span className="t-label-md">{text}</span>
-      <Button onClick={() => { onUndo(); close(); }}>Undo</Button>
-      <button onClick={close} aria-label="Close" className={iconButtonClass}><Icon name="close" size={12} /></button>
-    </div>
   );
 }
 

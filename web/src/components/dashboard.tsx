@@ -110,7 +110,7 @@ export function CustomerUpdates() {
                 <MetaItem icon={u.second.icon} warning={"warning" in u.second && u.second.warning}>{u.second.label}</MetaItem>
               </div>
             </div>
-            {u.action ? <Button iconRight="send">Notify</Button> : u.badge && <Badge tone={u.badge.tone}>{u.badge.label}</Badge>}
+            {u.action ? <ButtonLink href="/notify/bulk-edit-tasks"><span className="flex items-center gap-1.5">Notify <Icon name="send" /></span></ButtonLink> : u.badge && <Badge tone={u.badge.tone}>{u.badge.label}</Badge>}
           </div>
         ))}
       </div>
