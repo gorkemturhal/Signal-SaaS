@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
-import { Badge, Button, ButtonLink, Card, CardHeader, Collapse, iconButtonClass, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
+import { Badge, Button, ButtonLink, Card, CardHeader, Checkbox, Collapse, iconButtonClass, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
 import { SLACK_REQUEST as R } from "@/lib/data";
 
 type Decision = { reason: string; notify: boolean };
@@ -170,10 +170,7 @@ function DecisionCard({ decision, onPlan, onDecline, onChange }: {
             />
             <span className="t-caption text-text-tertiary">Shown to your team and in the customer update.</span>
           </label>
-          <label className="flex cursor-pointer items-center gap-2 t-body-md">
-            <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="size-4 accent-[var(--color-brand-primary)]" />
-            Notify 29 customers when it ships
-          </label>
+          <Checkbox checked={notify} onChange={setNotify}>Notify 29 customers when it ships</Checkbox>
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" onClick={() => onDecline({ reason, notify })}>Not planned</Button>
             <Button type="submit" variant="primary">Plan it</Button>

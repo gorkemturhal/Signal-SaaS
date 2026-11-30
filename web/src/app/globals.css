@@ -2,6 +2,11 @@
 
 /* Design tokens exported from the Signal Figma library (Tokens / Color, Light + Dark). */
 :root {
+  --color-icon-on-brand: #ffffff;
+  --color-bg-disabled: #f1f1f3;
+  --color-text-disabled: #cdcdd2;
+  --color-icon-disabled: #cdcdd2;
+  --shadow-control-focus: 0 0 0 1px #3b82f6, 0 0 0 4px #3b82f652;
   --color-bg-canvas:#f7f7f8;
   --color-bg-surface:#ffffff;
   --color-bg-subtle:#f1f1f3;
@@ -55,6 +60,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --color-icon-on-brand: #18181b;
+    --color-bg-disabled: #232327;
+    --color-text-disabled: #52525b;
+    --color-icon-disabled: #52525b;
+    --shadow-control-focus: 0 0 0 1px #60a5fa, 0 0 0 4px #3b82f652;
   --color-bg-canvas:#0f0f11;
   --color-bg-surface:#18181b;
   --color-bg-subtle:#232327;
@@ -107,6 +117,11 @@
   }
 }
 :root[data-theme="dark"] {
+    --color-icon-on-brand: #18181b;
+    --color-bg-disabled: #232327;
+    --color-text-disabled: #52525b;
+    --color-icon-disabled: #52525b;
+    --shadow-control-focus: 0 0 0 1px #60a5fa, 0 0 0 4px #3b82f652;
   --color-bg-canvas:#0f0f11;
   --color-bg-surface:#18181b;
   --color-bg-subtle:#232327;
@@ -204,6 +219,11 @@
   --color-data-positive: var(--color-data-positive);
   --color-data-negative: var(--color-data-negative);
   --color-bg-overlay-subtle: var(--color-bg-overlay-subtle);
+  --color-icon-on-brand: var(--color-icon-on-brand);
+  --color-bg-disabled: var(--color-bg-disabled);
+  --color-text-disabled: var(--color-text-disabled);
+  --color-icon-disabled: var(--color-icon-disabled);
+  --shadow-control-focus: var(--shadow-control-focus);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --radius-control: 8px;

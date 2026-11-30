@@ -128,3 +128,42 @@ export function Collapse({ open, children }: { open: boolean; children: React.Re
 /** Small square icon button (dismiss, close): same press feedback as Button. */
 export const iconButtonClass =
   "press grid size-6 place-items-center rounded-md text-text-tertiary transition-[background-color,transform] duration-[160ms] ease-[var(--ease-out)] hover:bg-bg-subtle active:scale-[0.97]";
+
+/**
+ * Checkbox (Figma: Checkbox, 39:122). Native input kept for a11y and keyboard,
+ * visually replaced by a 16px box: border/strong -> brand/primary with an on-brand check.
+ */
+export function Checkbox({
+  checked, onChange, disabled, indeterminate, children,
+}: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; indeterminate?: boolean; children: React.ReactNode }) {
+  const on = checked || indeterminate;
+  return (
+    <label className={`group inline-flex items-start gap-2 t-body-md ${disabled ? "cursor-not-allowed text-text-disabled" : "text-text-primary"}`}>
+      <span className="relative flex h-5 w-4 shrink-0 items-center">
+        <input
+          type="checkbox"
+          className="peer absolute inset-0 m-0 size-full cursor-[inherit] appearance-none opacity-0"
+          checked={checked}
+          disabled={disabled}
+          aria-checked={indeterminate ? "mixed" : checked}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span
+          aria-hidden
+          className={`pointer-events-none grid size-4 place-items-center rounded-[4px] transition-[background-color,box-shadow] duration-[120ms] ease-[var(--ease-out)] peer-focus-visible:shadow-control-focus ${
+            disabled
+              ? `bg-bg-disabled shadow-[inset_0_0_0_1px_var(--color-border-default)] ${on ? "text-icon-disabled" : ""}`
+              : on
+                ? "bg-brand-primary text-icon-on-brand group-hover:bg-brand-primary-hover"
+                : "bg-bg-surface shadow-[inset_0_0_0_1px_var(--color-border-strong)] group-hover:bg-bg-subtle"
+          }`}
+        >
+          <span className={`transition-[opacity,transform] duration-[120ms] ease-[var(--ease-out)] ${on ? "scale-100 opacity-100" : "scale-75 opacity-0"}`}>
+            {indeterminate ? <Icon name="minus" size={12} /> : <Icon name="check" size={16} />}
+          </span>
+        </span>
+      </span>
+      <span>{children}</span>
+    </label>
+  );
+}
