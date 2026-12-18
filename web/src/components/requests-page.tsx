@@ -53,7 +53,7 @@ export function RequestsPage() {
           <h1 className="t-heading-xl">Requests</h1>
           <p className="t-body-md">46 open requests from 412 customers, ranked by the ARR of the customers who asked.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4">
           <span className="t-caption text-text-tertiary">Synced 4 min ago</span>
           <Button size="md" variant="primary" icon="plus">New request</Button>
         </div>

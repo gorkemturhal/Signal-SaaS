@@ -22,14 +22,14 @@ function Item({ href, icon, label, count, active }: { href: string; icon: string
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex h-8 items-center gap-2 rounded-md px-2 transition-colors duration-[120ms] ease-[ease] ${
-        active ? "bg-bg-subtle text-text-primary t-label-md" : "text-text-secondary t-body-md hover:bg-bg-subtle hover:text-text-primary"
+      className={`flex h-9 items-center gap-2 rounded-md px-2 transition-colors duration-[120ms] ease-[ease] ${
+        active ? "bg-bg-pressed/70 text-text-primary t-label-md" : "text-text-secondary t-body-md hover:bg-bg-subtle hover:text-text-primary"
       }`}
     >
       <Icon name={icon} className={active ? "text-icon-primary" : "text-icon-secondary"} />
       <span className="flex-1 truncate">{label}</span>
       {count !== undefined && (
-        <span className="inline-flex h-5 min-w-8 items-center justify-center rounded-full border border-border-default px-1.5 t-num-xs text-text-secondary">{count}</span>
+        <span className={`inline-flex h-5 min-w-8 items-center justify-center rounded-full border px-1.5 t-num-xs text-text-secondary ${active ? "border-border-strong" : "border-border-default"}`}>{count}</span>
       )}
     </Link>
   );
@@ -50,13 +50,13 @@ export function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex flex-col gap-0.5" aria-label="Main">
+      <nav className="flex flex-col" aria-label="Main">
         {MAIN.map((i) => (
           <Item key={i.label} {...i} active={i.match ? path.startsWith(i.match) && !PINNED.some((p) => p.href === path) : path === i.href} />
         ))}
       </nav>
 
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col">
         <div className="flex h-7 items-center justify-between px-2 text-text-tertiary">
           <span className="text-[13px] leading-4">Pinned</span>
           <button aria-label="Pin a request" className="text-icon-tertiary"><Icon name="plus" /></button>
@@ -64,7 +64,7 @@ export function Sidebar() {
         {PINNED.map((p) => <Item key={p.href} href={p.href} icon="pin" label={p.label} active={path === p.href} />)}
       </div>
 
-      <div className="mt-auto flex flex-col gap-0.5">
+      <div className="mt-auto flex flex-col">
         <Item href="#" icon="help" label="Help" />
         <Item href="#" icon="settings" label="Settings" />
         <div className="flex h-11 items-center gap-2 rounded-lg px-1.5">

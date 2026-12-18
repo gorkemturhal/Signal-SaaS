@@ -154,7 +154,7 @@ export function DashboardHeader() {
           <Link href="/requests/slack-notifications-too-noisy" className="font-medium hover:underline">Slack notifications too noisy</Link>.
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-4">
         <span className="t-caption text-text-tertiary">Synced 4 min ago</span>
         <Button size="md" icon="calendar" iconRight="chevron-down">This quarter</Button>
         <Button size="md" variant="primary" icon="share">Share report</Button>
