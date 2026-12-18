@@ -32,7 +32,10 @@ export function Kpis() {
           </div>
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
-              <span className="t-num-xl text-text-primary">{k.value}</span>
+              <span className="t-num-xl text-text-primary">
+                {/* The monospace decimal point leaves a wide gap at this size, so the digit and point are tightened (as in Figma). */}
+                {k.value.split(/(\d\.)/).map((part, i) => (i % 2 ? <span key={i} className="tracking-[-0.11em]">{part}</span> : part))}
+              </span>
               <span className={`inline-flex h-5 items-center rounded-md px-1.5 t-num-xs ${k.tone === "error" ? "bg-status-error-bg text-status-error-text" : "bg-bg-subtle text-text-secondary"}`}>
                 {k.change}
               </span>
@@ -65,10 +68,10 @@ export function ChurnTrend() {
       <CardHeader title="Churn risk trend" action="View report" />
       <p className="pt-1.5 t-caption text-text-secondary">Last 12 weeks · up $133k, now $485k</p>
       <div className="grid grid-cols-[37px_1fr] gap-x-2 pt-2 pr-3">
-        <div className="relative t-caption text-text-tertiary" style={{ height: H + 16 }}>
+        <div className="relative t-caption text-text-tertiary" style={{ height: H + 32 }}>
           {[["$500k", 4], ["$400k", 82], ["$300k", 160]].map(([l, y]) => <span key={l} className="absolute left-0" style={{ top: y }}>{l}</span>)}
         </div>
-        <div className="relative" style={{ height: H + 16 }}>
+        <div className="relative" style={{ height: H + 32 }}>
           {[12, 90, 168].map((y) => <span key={y} className="absolute inset-x-0 h-px bg-border-subtle" style={{ top: y }} />)}
           <svg className="absolute inset-x-0 top-[24px] h-[145px] w-full overflow-visible" viewBox={`0 0 271 ${H}`} preserveAspectRatio="none" role="img" aria-label="ARR at churn risk rose from $352k to $485k over 12 weeks">
             <defs>
