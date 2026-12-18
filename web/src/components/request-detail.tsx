@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { InsightBanner } from "./InsightBanner";
+import { SaveLabel, TOAST_DELAY_MS, dimClass, lockedClass, useSaving } from "./saving";
 import { Toast } from "./Toast";
 import { Badge, Button, ButtonLink, Card, CardHeader, Checkbox, Collapse, Logo, MetaItem, SegmentMeter, StatusBadge } from "./ui";
 import type { Account, RequestDetail as Req } from "@/lib/requests";
@@ -119,6 +120,8 @@ function DecisionCard({ R, decision, justPlanned, onPlan, onDecline, onChange }:
 }) {
   const [reason, setReason] = useState("");
   const [notify, setNotify] = useState(true);
+  const { saving, save } = useSaving<"plan" | "decline">();
+
   return (
     <Card className="flex flex-col gap-4">
       <h2 className="t-heading-section">Decision</h2>
@@ -148,7 +151,8 @@ function DecisionCard({ R, decision, justPlanned, onPlan, onDecline, onChange }:
           )}
         </div>
       ) : (
-        <form key="form" id="decide" className="enter flex flex-col gap-4 rounded-inset bg-bg-canvas p-4" onSubmit={(e) => { e.preventDefault(); onPlan({ ...PLANNED, reason, notify }); }}>
+        <form key="form" id="decide" className="enter flex flex-col gap-4 rounded-inset bg-bg-canvas p-4" aria-busy={!!saving} onSubmit={(e) => { e.preventDefault(); save("plan", () => onPlan({ ...PLANNED, reason, notify })); }}>
+          <div inert={!!saving} className={`flex flex-col gap-4 ${dimClass} ${saving ? "opacity-50" : ""}`}>
           <label className="flex flex-col gap-1.5">
             <span className="t-label-sm text-text-primary">Reason</span>
             <input
@@ -160,9 +164,24 @@ function DecisionCard({ R, decision, justPlanned, onPlan, onDecline, onChange }:
             <span className="t-caption text-text-tertiary">Shown to your team and in the customer update.</span>
           </label>
           <Checkbox checked={notify} onChange={setNotify}>Notify {R.customers} customers when it ships</Checkbox>
+          </div>
           <div className="grid grid-cols-2 gap-2">
-            <Button type="button" onClick={() => onDecline({ icon: "close", label: "Not planned", meta: "Board · Closed", reason, notify: false })}>Not planned</Button>
-            <Button type="submit" variant="primary">Plan it</Button>
+            <div className={`grid ${dimClass} ${saving?.action === "plan" ? lockedClass : ""}`}>
+              <Button
+                type="button"
+                aria-disabled={!!saving}
+                className={saving ? "pointer-events-none" : ""}
+                onClick={() => save("decline", () => onDecline({ icon: "close", label: "Not planned", meta: "Board · Closed", reason, notify: false }))}
+              >
+                <SaveLabel saving={saving?.action === "decline" ? saving : null} idle="Not planned" pending="Saving…" done="Saved" />
+              </Button>
+            </div>
+            <div className={`grid ${dimClass} ${saving?.action === "decline" ? lockedClass : ""}`}>
+              <Button type="submit" variant="primary" aria-disabled={!!saving} className={saving ? "pointer-events-none" : ""}>
+                <SaveLabel saving={saving?.action === "plan" ? saving : null} idle="Plan it" pending="Planning…" done="Planned" />
+              </Button>
+            </div>
+            <span role="status" className="sr-only">{saving ? (saving.phase === "pending" ? "Saving decision" : "Decision saved") : ""}</span>
           </div>
         </form>
       )}
@@ -220,12 +239,16 @@ export function RequestDetail({ R }: { R: Req }) {
   const [banner, setBanner] = useState(!!R.insight);
   const [toast, setToast] = useState<string | null>(null);
   const prevBanner = useRef(banner);
+  const toastTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   const justPlanned = !R.decided && !!decision;
   const status = justPlanned ? (decision!.label === "Not planned" ? R.status : "Planned") : R.status;
 
   const plan = (d: Decision) => {
     prevBanner.current = banner; setDecision(d); setBanner(false);
-    setToast(d.label === "Not planned" ? "Marked as not planned" : "Moved to Next on the board");
+    // The toast follows the card change instead of competing with it.
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(d.label === "Not planned" ? "Marked as not planned" : "Moved to Next on the board"), TOAST_DELAY_MS);
   };
   const undo = () => { setDecision(initial); setBanner(prevBanner.current); };
 

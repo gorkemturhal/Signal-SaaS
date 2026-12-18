@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { SaveLabel, TOAST_DELAY_MS, dimClass, lockedClass, useSaving } from "./saving";
 import { Toast } from "./Toast";
 import { TopBar } from "./TopBar";
 import { Badge, Button, ButtonLink, Card, Logo, StatusBadge } from "./ui";
@@ -169,6 +170,13 @@ export function NotifyPage({ U }: { U: Update }) {
   const earlier = !!U.sentOn;
   const [sent, setSent] = useState(earlier);
   const [toast, setToast] = useState(false);
+  const { saving, save } = useSaving<"send">();
+  const toastTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  const send = () => save("send", () => {
+    setSent(true);
+    toastTimer.current = window.setTimeout(() => setToast(true), TOAST_DELAY_MS);
+  });
   const n = U.customers;
   const ch = `Intercom ${U.channels.intercom} · Slack ${U.channels.slack} · Email ${U.channels.email}`;
 
@@ -190,7 +198,7 @@ export function NotifyPage({ U }: { U: Update }) {
       </header>
 
       <div className="grid flex-1 grid-cols-[1fr_400px] items-start gap-6 px-8 pt-6 pb-8">
-        <div className="flex flex-col gap-6">{sent ? <><Delivery U={U} earlier={earlier} /><Replies U={U} /></> : <Composer U={U} />}</div>
+        <div className="flex flex-col gap-6">{sent ? <><Delivery U={U} earlier={earlier} /><Replies U={U} /></> : <div inert={!!saving} className={`${dimClass} ${saving ? "opacity-50" : ""}`}><Composer U={U} /></div>}</div>
         <div className="flex flex-col gap-6"><Preview U={U} sent={sent} /><Recipients U={U} sent={sent} /></div>
       </div>
 
@@ -206,9 +214,15 @@ export function NotifyPage({ U }: { U: Update }) {
           </>
         ) : (
           <>
-            <ButtonLink href="/board" variant="ghost">Cancel</ButtonLink>
-            <Button icon="send">Send test</Button>
-            <Button variant="primary" onClick={() => { setSent(true); setToast(true); }}>Send to {n} customers</Button>
+            <div inert={!!saving} className={`flex items-center gap-3 ${dimClass} ${saving ? lockedClass : ""}`}>
+              <ButtonLink href="/board" variant="ghost">Cancel</ButtonLink>
+              <Button icon="send">Send test</Button>
+            </div>
+            {/* Fixed width: the label changes while the button stays put. */}
+            <Button variant="primary" aria-disabled={!!saving} className={`min-w-[156px] ${saving ? "pointer-events-none" : ""}`} onClick={send}>
+              <SaveLabel saving={saving} idle={`Send to ${n} customers`} pending="Sending…" done="Sent" />
+            </Button>
+            <span role="status" className="sr-only">{saving ? (saving.phase === "pending" ? "Sending" : "Sent") : ""}</span>
           </>
         )}
       </div>
